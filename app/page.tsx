@@ -2,14 +2,13 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { obtenerSiteConfig } from "@/lib/site";
-import NavMenu, { type NavLink } from "@/components/NavMenu";
+import { LINKS_NAV } from "@/lib/nav";
+import NavMenu from "@/components/NavMenu";
 import AboutUs from "@/components/AboutUs";
-import RideCard from "@/components/RideCard";
-import CompletedRidesGrid from "@/components/CompletedRidesGrid";
+import SeccionRides from "@/components/SeccionRides";
 import ComunidadCTA from "@/components/ComunidadCTA";
 import SocialFooter from "@/components/SocialFooter";
-import Reveal from "@/components/Reveal";
-import { Section, IconArrowRight, IconChevronDown } from "@/components/ui";
+import { IconArrowRight, IconChevronDown } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -28,20 +27,13 @@ export default async function Home() {
     }),
   ]);
 
-  const links: NavLink[] = [
-    { href: "#nosotros", label: "Nosotros" },
-    { href: "#proximos", label: "Próximos rides" },
-    { href: "#realizados", label: "Rides realizados" },
-    { href: "#comunidad", label: "Comunidad" },
-  ];
-
   const heroTitulo = config.heroTitulo || config.marca;
   const heroSubtitulo = config.heroSubtitulo || "Rodadas en moto por Costa Rica.";
   const heroFoto = config.heroFoto;
 
   return (
     <>
-      <NavMenu marca={config.marca} links={links} ctaHref="#comunidad" ctaLabel="Sumate" />
+      <NavMenu marca={config.marca} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
 
       <main id="top" className="flex flex-col">
         {/* ---------- Hero ---------- */}
@@ -97,12 +89,12 @@ export default async function Home() {
             </p>
 
             <div className="rise mt-10 flex flex-wrap items-center gap-3" style={rise(420)}>
-              <a href="#proximos" className="btn btn-primary">
+              <Link href="/proximos" className="btn btn-primary">
                 Ver próximos rides
                 <IconArrowRight />
-              </a>
-              <a
-                href="#nosotros"
+              </Link>
+              <Link
+                href="/nosotros"
                 className={
                   heroFoto
                     ? "btn btn-secondary !border-white/25 !bg-white/15 !text-white"
@@ -110,7 +102,7 @@ export default async function Home() {
                 }
               >
                 Sobre nosotros
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -132,71 +124,28 @@ export default async function Home() {
         )}
 
         {/* ---------- Próximos rides ---------- */}
-        <Section
+        <SeccionRides
           id="proximos"
+          variant="proximo"
           eyebrow="Próximos rides"
           title="¿A dónde vamos?"
           description="Sumate a las próximas rodadas. Revisá la ruta, la fecha y reservá tu cupo."
-        >
-          {proximos.length === 0 ? (
-            <p className="text-muted">Todavía no hay próximos rides publicados. ¡Volvé pronto!</p>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {proximos.map((ride, i) => (
-                <Reveal key={ride.id} delay={i * 80}>
-                  <Link
-                    href={`/rides/${ride.id}`}
-                    className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                  >
-                    <RideCard
-                      variant="proximo"
-                      ride={{
-                        id: ride.id,
-                        titulo: ride.titulo,
-                        descripcion: ride.descripcion,
-                        fecha: ride.fecha,
-                        dificultad: ride.dificultad,
-                        distanciaKm: ride.distanciaKm,
-                        lugarSalidaNombre: ride.lugarSalidaNombre,
-                        destinoNombre: ride.destinoNombre,
-                        fotos: ride.fotos,
-                        cantidadVideos: ride.videos.length,
-                      }}
-                    />
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          )}
-        </Section>
+          vacio="Todavía no hay próximos rides publicados. ¡Volvé pronto!"
+          rides={proximos}
+          verTodosHref="/proximos"
+        />
 
         {/* ---------- Rides realizados ---------- */}
-        <Section
+        <SeccionRides
           id="realizados"
+          variant="pasado"
           eyebrow="Rides realizados"
           title="Por dónde hemos rodado"
-          description="Tocá cualquier ride para ver todas las fotos y videos del recorrido."
-        >
-          <CompletedRidesGrid
-            rides={pasados.map((ride) => ({
-              id: ride.id,
-              titulo: ride.titulo,
-              descripcion: ride.descripcion,
-              descripcionLarga: ride.descripcionLarga,
-              fecha: ride.fecha,
-              lugarSalidaNombre: ride.lugarSalidaNombre,
-              destinoNombre: ride.destinoNombre,
-              dificultad: ride.dificultad,
-              distanciaKm: ride.distanciaKm,
-              fotos: ride.fotos,
-              videos: ride.videos.map((v) => ({
-                plataforma: v.plataforma,
-                url: v.url,
-                titulo: v.titulo,
-              })),
-            }))}
-          />
-        </Section>
+          description="Tocá cualquier ride para ver la ruta, las fotos y los videos del recorrido."
+          vacio="Todavía no hay rides realizados publicados. ¡Pronto los subimos!"
+          rides={pasados}
+          verTodosHref="/realizados"
+        />
 
         {/* ---------- Comunidad ---------- */}
         {(config.comunidadTexto || config.whatsappNumero) && (

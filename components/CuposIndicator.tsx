@@ -60,7 +60,7 @@ export default function CuposIndicator({ cuposMax, cuposAprobados }: CuposIndica
               ? "linear-gradient(90deg, #f59e0b, #f97316)"
               : "linear-gradient(90deg, var(--color-accent-soft), var(--color-accent), var(--color-accent-2))",
             transition: "width 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
-            boxShadow: "0 0 18px rgba(255,122,61,0.55)",
+            boxShadow: "0 0 18px rgba(225,29,42,0.5)",
           }}
         />
       </div>

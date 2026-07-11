@@ -34,7 +34,7 @@ export default function FiltrosEstado({ estadoActivo, contadores, basePath = "/a
             href={href}
             className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
               activo
-                ? "bg-gradient-to-r from-accent to-accent-2 text-[#1a0a02] shadow-[0_8px_24px_-10px_rgba(255,122,61,0.7)]"
+                ? "bg-gradient-to-r from-accent to-accent-2 text-white shadow-[0_8px_24px_-10px_rgba(225,29,42,0.6)]"
                 : "border border-line bg-black/[0.03] text-muted hover:border-black/20 hover:text-fg"
             }`}
           >

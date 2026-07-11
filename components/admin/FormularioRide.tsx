@@ -6,9 +6,10 @@ import type { TipoCampo } from "@prisma/client";
 import { rideSchema, DIFICULTADES, ETIQUETAS_DIFICULTAD, PLATAFORMAS_VIDEO } from "@/lib/validation";
 import SubidorImagenes from "@/components/admin/SubidorImagenes";
 import ConstructorCampos, { type CampoForm, slugify } from "@/components/admin/ConstructorCampos";
+import EditorMapaRutaCliente from "@/components/admin/EditorMapaRutaCliente";
 
 type VideoForm = { plataforma: "youtube" | "tiktok"; url: string; titulo: string };
-type ParadaForm = { nombre: string; descripcion: string; lat: string; lng: string; orden: string; fotos: string[] };
+type ParadaForm = { nombre: string; descripcion: string; lat: string; lng: string; orden: number; fotos: string[] };
 
 export type RideFormData = {
   id: string;
@@ -77,7 +78,7 @@ function estadoInicial(ride?: RideFormData) {
       descripcion: s(p.descripcion),
       lat: String(p.lat),
       lng: String(p.lng),
-      orden: String(p.orden),
+      orden: p.orden,
       fotos: p.fotos,
     })) as ParadaForm[],
     campos: (ride?.campos ?? []).map((c) => ({
@@ -143,7 +144,7 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
           descripcion: str(p.descripcion),
           lat: Number(p.lat),
           lng: Number(p.lng),
-          orden: p.orden.trim() === "" ? i + 1 : Number(p.orden),
+          orden: i + 1,
           fotos: p.fotos.map((f) => f.trim()).filter(Boolean),
         })),
       campos: form.campos
@@ -243,40 +244,46 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
       <fieldset className="space-y-5">
         <Titulo>Ruta y mapa (opcional)</Titulo>
         <p className="text-sm text-muted">
-          Completá salida y destino (nombre + coordenadas) para mostrar el mapa. Dejalo vacío si es un ride solo de fotos/videos.
+          Elegí un punto en el panel y hacé clic en el mapa para ubicarlo. Agregá las paradas que
+          quieras. Dejalo vacío si es un ride solo de fotos/videos.
         </p>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-3">
           <Campo label="Hora de salida">
             <input className="field" placeholder="07:00" value={form.horaSalida} onChange={(e) => set("horaSalida", e.target.value)} />
-          </Campo>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Campo label="Punto de salida (nombre)">
-            <input className="field" value={form.lugarSalidaNombre} onChange={(e) => set("lugarSalidaNombre", e.target.value)} />
           </Campo>
           <Campo label="Dirección de salida">
             <input className="field" value={form.lugarSalidaDireccion} onChange={(e) => set("lugarSalidaDireccion", e.target.value)} />
           </Campo>
-          <Campo label="Salida — latitud">
-            <input className="field" placeholder="9.9355" value={form.salidaLat} onChange={(e) => set("salidaLat", e.target.value)} />
-          </Campo>
-          <Campo label="Salida — longitud">
-            <input className="field" placeholder="-84.1413" value={form.salidaLng} onChange={(e) => set("salidaLng", e.target.value)} />
-          </Campo>
-          <Campo label="Destino (nombre)">
-            <input className="field" value={form.destinoNombre} onChange={(e) => set("destinoNombre", e.target.value)} />
-          </Campo>
           <Campo label="Dirección del destino">
             <input className="field" value={form.destinoDireccion} onChange={(e) => set("destinoDireccion", e.target.value)} />
           </Campo>
-          <Campo label="Destino — latitud">
-            <input className="field" value={form.destinoLat} onChange={(e) => set("destinoLat", e.target.value)} />
-          </Campo>
-          <Campo label="Destino — longitud">
-            <input className="field" value={form.destinoLng} onChange={(e) => set("destinoLng", e.target.value)} />
-          </Campo>
         </div>
-        <EditorParadas paradas={form.paradas} onChange={(paradas) => set("paradas", paradas)} carpeta={carpeta} />
+
+        <EditorMapaRutaCliente
+          value={{
+            salidaNombre: form.lugarSalidaNombre,
+            salidaLat: form.salidaLat,
+            salidaLng: form.salidaLng,
+            destinoNombre: form.destinoNombre,
+            destinoLat: form.destinoLat,
+            destinoLng: form.destinoLng,
+            paradas: form.paradas,
+          }}
+          onChange={(patch) =>
+            setForm((prev) => ({
+              ...prev,
+              ...(patch.salidaNombre !== undefined && { lugarSalidaNombre: patch.salidaNombre }),
+              ...(patch.salidaLat !== undefined && { salidaLat: patch.salidaLat }),
+              ...(patch.salidaLng !== undefined && { salidaLng: patch.salidaLng }),
+              ...(patch.destinoNombre !== undefined && { destinoNombre: patch.destinoNombre }),
+              ...(patch.destinoLat !== undefined && { destinoLat: patch.destinoLat }),
+              ...(patch.destinoLng !== undefined && { destinoLng: patch.destinoLng }),
+              ...(patch.paradas !== undefined && { paradas: patch.paradas }),
+            }))
+          }
+        />
+
+        <FotosPorParada paradas={form.paradas} onChange={(paradas) => set("paradas", paradas)} carpeta={carpeta} />
       </fieldset>
 
       {/* Inscripciones */}
@@ -353,7 +360,7 @@ function EditorVideos({ videos, onChange }: { videos: VideoForm[]; onChange: (v:
   );
 }
 
-function EditorParadas({
+function FotosPorParada({
   paradas,
   onChange,
   carpeta,
@@ -362,43 +369,25 @@ function EditorParadas({
   onChange: (v: ParadaForm[]) => void;
   carpeta: string;
 }) {
-  const actualizar = (i: number, patch: Partial<ParadaForm>) =>
-    onChange(paradas.map((p, j) => (j === i ? { ...p, ...patch } : p)));
+  if (!paradas.some((p) => p.nombre.trim())) return null;
 
   return (
     <div>
-      <p className="mb-2 text-sm font-medium text-muted">Paradas intermedias</p>
-      <div className="space-y-3">
-        {paradas.map((p, i) => (
-          <div key={i} className="rounded-xl border border-line bg-black/[0.015] p-3">
-            <div className="grid gap-2 sm:grid-cols-[1fr_6rem_6rem_5rem_auto]">
-              <input className="field" placeholder="Nombre de la parada" value={p.nombre} onChange={(e) => actualizar(i, { nombre: e.target.value })} />
-              <input className="field" placeholder="Lat" value={p.lat} onChange={(e) => actualizar(i, { lat: e.target.value })} />
-              <input className="field" placeholder="Lng" value={p.lng} onChange={(e) => actualizar(i, { lng: e.target.value })} />
-              <input className="field" placeholder="Orden" value={p.orden} onChange={(e) => actualizar(i, { orden: e.target.value })} />
-              <BotonQuitar onClick={() => onChange(paradas.filter((_, j) => j !== i))} />
-            </div>
-            <input
-              className="field mt-2"
-              placeholder="Descripción (opcional)"
-              value={p.descripcion}
-              onChange={(e) => actualizar(i, { descripcion: e.target.value })}
-            />
-            <div className="mt-3">
+      <p className="mb-2 text-sm font-medium text-muted">Fotos por parada (opcional)</p>
+      <div className="space-y-4">
+        {paradas.map((p, i) =>
+          p.nombre.trim() ? (
+            <div key={i} className="rounded-xl border border-line bg-black/[0.015] p-3">
+              <p className="mb-2 text-sm font-medium text-fg">{p.nombre}</p>
               <SubidorImagenes
-                label="Fotos de la parada"
                 urls={p.fotos}
-                onChange={(fotos) => actualizar(i, { fotos })}
+                onChange={(fotos) => onChange(paradas.map((pp, j) => (j === i ? { ...pp, fotos } : pp)))}
                 carpeta={carpeta}
               />
             </div>
-          </div>
-        ))}
+          ) : null
+        )}
       </div>
-      <BotonAgregar
-        label="Agregar parada"
-        onClick={() => onChange([...paradas, { nombre: "", descripcion: "", lat: "", lng: "", orden: String(paradas.length + 1), fotos: [] }])}
-      />
     </div>
   );
 }

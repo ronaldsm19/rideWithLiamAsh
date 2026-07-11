@@ -416,7 +416,7 @@ function Checkbox({
           height="13"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#1a0a02"
+          stroke="#ffffff"
           strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"

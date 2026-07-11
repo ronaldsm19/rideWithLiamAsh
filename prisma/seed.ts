@@ -3,8 +3,8 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  // Orden importante: Solicitud depende de Ride (relación con cascade).
-  await prisma.solicitud.deleteMany({});
+  // Reset SOLO del contenido de ejemplo. No borra solicitudes reales ni otras
+  // colecciones. Al borrar rides, Prisma cascada-borra las solicitudes vinculadas a ellos.
   await prisma.ride.deleteMany({});
   await prisma.siteConfig.deleteMany({});
 
@@ -162,6 +162,25 @@ async function main() {
       publicado: true,
       dificultad: "moderada",
       distanciaKm: 140,
+      horaSalida: "06:00",
+      lugarSalidaNombre: "Cartago Centro",
+      lugarSalidaDireccion: "Cartago, Costa Rica",
+      salidaLat: 9.8644,
+      salidaLng: -83.9194,
+      destinoNombre: "Cráter del Volcán Irazú",
+      destinoDireccion: "Parque Nacional Volcán Irazú",
+      destinoLat: 9.9791,
+      destinoLng: -83.8514,
+      paradas: [
+        {
+          nombre: "Cot",
+          descripcion: "Última parada antes de la subida final.",
+          lat: 9.905,
+          lng: -83.865,
+          fotos: [],
+          orden: 1,
+        },
+      ],
       fotos: [
         "https://picsum.photos/seed/irazu1/1200/800",
         "https://picsum.photos/seed/irazu2/1200/800",

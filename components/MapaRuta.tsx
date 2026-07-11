@@ -28,7 +28,7 @@ function crearIcono(color: string, label: string) {
 }
 
 const ICONO_SALIDA = crearIcono("#34d399", "S");
-const ICONO_DESTINO = crearIcono("#ff3d6e", "D");
+const ICONO_DESTINO = crearIcono("#a10e14", "D");
 
 type OsrmResponse = {
   code: string;
@@ -78,8 +78,8 @@ export default function MapaRuta({ salida, destino, paradas }: MapaRutaProps) {
           url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
         />
         {/* Soft glow underlay for the route */}
-        <Polyline positions={ruta} color="#ff7a3d" weight={11} opacity={0.18} />
-        <Polyline positions={ruta} color="#ff9d4d" weight={4} opacity={0.95} />
+        <Polyline positions={ruta} color="#e11d2a" weight={11} opacity={0.18} />
+        <Polyline positions={ruta} color="#f43f4b" weight={4} opacity={0.95} />
         <Marker position={[salida.lat, salida.lng]} icon={ICONO_SALIDA}>
           <Popup>
             <strong>Salida:</strong> {salida.nombre}
@@ -89,7 +89,7 @@ export default function MapaRuta({ salida, destino, paradas }: MapaRutaProps) {
           <Marker
             key={`${parada.nombre}-${i}`}
             position={[parada.lat, parada.lng]}
-            icon={crearIcono("#ff7a3d", String(i + 1))}
+            icon={crearIcono("#e11d2a", String(i + 1))}
           >
             <Popup>
               <strong>Parada {i + 1}:</strong> {parada.nombre}

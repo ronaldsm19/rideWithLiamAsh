@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Logo from "@/components/Logo";
 
 export type NavLink = { href: string; label: string };
@@ -21,25 +22,29 @@ export default function NavMenu({
   return (
     <header className="sticky top-0 z-50">
       <nav className="glass mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5 font-semibold tracking-tight">
+        <Link
+          href="/admin/login"
+          className="flex min-w-0 items-center gap-2.5 font-semibold tracking-tight"
+          title="Acceso organizador"
+        >
           <Logo className="h-5 w-auto shrink-0 text-fg" />
           <span className="truncate">{marca}</span>
-        </a>
+        </Link>
 
         {/* Links desktop */}
         <div className="hidden items-center gap-1 md:flex">
           {links.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-black/5 hover:text-fg"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
-          <a href={ctaHref} className="btn btn-primary btn-sm ml-2">
+          <Link href={ctaHref} className="btn btn-primary btn-sm ml-2">
             {ctaLabel}
-          </a>
+          </Link>
         </div>
 
         {/* Botón mobile */}
@@ -61,22 +66,22 @@ export default function NavMenu({
         <div className="glass mx-auto mt-1 max-w-6xl overflow-hidden rounded-2xl px-3 py-2 md:hidden">
           <div className="flex flex-col">
             {links.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setAbierto(false)}
                 className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-black/5 hover:text-fg"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
-            <a
+            <Link
               href={ctaHref}
               onClick={() => setAbierto(false)}
               className="btn btn-primary btn-sm mt-2"
             >
               {ctaLabel}
-            </a>
+            </Link>
           </div>
         </div>
       )}
