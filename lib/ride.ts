@@ -36,6 +36,8 @@ export function aRideData(input: RideInput) {
     })),
     tomaInscripciones: input.tomaInscripciones,
     cuposMax: input.cuposMax ?? null,
+    montoApartado: input.montoApartado ?? null,
+    fechaLimitePago: input.fechaLimitePago ?? null,
     fotos: input.fotos,
     videos: input.videos.map((v) => ({
       plataforma: v.plataforma,

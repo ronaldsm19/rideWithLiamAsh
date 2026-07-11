@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       config.heroSubtitulo ||
       "Rodadas en moto: próximas salidas, rides realizados y comunidad.",
+    // Si hay logo subido, se usa como favicon; si no, cae al app/icon.svg por defecto.
+    ...(config.logoUrl ? { icons: { icon: config.logoUrl } } : {}),
   };
 }
 

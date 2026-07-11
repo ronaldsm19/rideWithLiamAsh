@@ -57,6 +57,7 @@ function SocialLink({ href, label, children }: { href: string; label: string; ch
 
 export default function SocialFooter({
   marca,
+  logoUrl,
   instagramUrl,
   facebookUrl,
   tiktokUrl,
@@ -64,6 +65,7 @@ export default function SocialFooter({
   wikilocUrl,
 }: {
   marca: string;
+  logoUrl?: string | null;
   instagramUrl?: string | null;
   facebookUrl?: string | null;
   tiktokUrl?: string | null;
@@ -78,7 +80,7 @@ export default function SocialFooter({
     <footer className="mt-10 border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 py-12 text-center sm:px-8">
         <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-          <Logo className="h-6 w-auto text-fg" />
+          <Logo className="h-6 w-auto text-fg" src={logoUrl} />
           {marca}
         </p>
 

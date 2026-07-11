@@ -63,6 +63,8 @@ async function main() {
       destinoLng: -83.8663,
       tomaInscripciones: true,
       cuposMax: 20,
+      montoApartado: 10000,
+      fechaLimitePago: new Date("2026-07-10T12:00:00.000Z"),
       fotos: [
         "https://picsum.photos/seed/sabana1/800/600",
         "https://picsum.photos/seed/sabana2/800/600",
@@ -135,6 +137,8 @@ async function main() {
       destinoLng: -84.0086,
       tomaInscripciones: true,
       cuposMax: 15,
+      montoApartado: 10000,
+      fechaLimitePago: new Date("2026-08-07T12:00:00.000Z"),
       fotos: ["https://picsum.photos/seed/santos1/800/600"],
       paradas: [
         {

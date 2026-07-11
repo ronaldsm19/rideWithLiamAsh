@@ -92,6 +92,11 @@ export default function ListaRides({ rides }: { rides: RideResumen[] }) {
                     <Link href={`/admin/rides/${r.id}`} className="btn btn-secondary btn-sm">
                       Editar
                     </Link>
+                    {r.tomaInscripciones && (
+                      <Link href={`/admin/rides/${r.id}/inscripciones`} className="btn btn-secondary btn-sm">
+                        Inscripciones
+                      </Link>
+                    )}
                     <button type="button" onClick={() => setAEliminar(r)} className="btn btn-danger btn-sm">
                       Eliminar
                     </button>

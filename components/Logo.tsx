@@ -1,8 +1,14 @@
 /**
- * Logo de la marca: dos "visores" angulares enfrentados (cascos de moto).
- * Usa stroke = currentColor, así hereda el color del texto donde se coloque.
+ * Logo de la marca. Si se pasa `src` (imagen subida desde el admin) se muestra esa imagen;
+ * si no, cae al SVG por defecto: dos "visores" angulares enfrentados (cascos de moto).
+ * El SVG usa stroke = currentColor, así hereda el color del texto donde se coloque.
  */
-export default function Logo({ className }: { className?: string }) {
+export default function Logo({ className, src }: { className?: string; src?: string | null }) {
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt="" className={className} style={{ objectFit: "contain" }} />;
+  }
+
   return (
     <svg
       viewBox="0 0 256 100"

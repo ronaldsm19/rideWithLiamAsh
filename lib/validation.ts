@@ -41,6 +41,15 @@ export type SolicitudInput = z.infer<typeof solicitudSchema>;
 
 export const ESTADOS_SOLICITUD = ["pendiente", "aprobada", "rechazada"] as const;
 
+export const ESTADOS_PAGO = ["sin_pagar", "aparto", "parcial", "pagado"] as const;
+
+export const ETIQUETAS_PAGO: Record<(typeof ESTADOS_PAGO)[number], string> = {
+  sin_pagar: "Sin pagar",
+  aparto: "Apartó (depósito)",
+  parcial: "Pago parcial",
+  pagado: "Pagado",
+};
+
 export const MOTIVOS_RECHAZO_PREDEFINIDOS = [
   "No cumple con los requisitos mínimos para este ride.",
   "Ya no hay cupos disponibles. ¡Gracias! Nos vemos en el siguiente ride.",
@@ -53,6 +62,21 @@ export const accionSolicitudSchema = z.discriminatedUnion("accion", [
     motivoRechazo: z.string().trim().min(1, "El motivo de rechazo es obligatorio"),
   }),
   z.object({ accion: z.literal("revertir") }),
+  // Editar los datos del inscrito (mismos campos que la inscripción, sin el rideId).
+  z.object({
+    accion: z.literal("editar"),
+    ...solicitudSchema.omit({ rideId: true }).shape,
+  }),
+  // Registrar/actualizar el pago. montoPagado ≤ montoTotal se hace clamp en la API.
+  z.object({
+    accion: z.literal("registrarPago"),
+    estadoPago: z.enum(ESTADOS_PAGO),
+    montoTotal: z.coerce.number().int().nonnegative().optional(),
+    montoPagado: z.coerce.number().int().nonnegative().default(0),
+    notasPago: z.string().trim().max(500).optional().or(z.literal("")),
+  }),
+  // Enviar un recordatorio de pago por correo a esta persona.
+  z.object({ accion: z.literal("recordarPago") }),
 ]);
 
 export type AccionSolicitudInput = z.infer<typeof accionSolicitudSchema>;
@@ -131,6 +155,8 @@ export const rideSchema = z
     paradas: z.array(paradaSchema).default([]),
     tomaInscripciones: z.boolean().default(false),
     cuposMax: z.coerce.number().int().positive().optional(),
+    montoApartado: z.coerce.number().int().nonnegative().optional(),
+    fechaLimitePago: z.coerce.date().optional(),
     fotos: z.array(z.string().trim().url()).default([]),
     videos: z.array(videoSchema).default([]),
     campos: z.array(campoFormularioSchema).default([]),
@@ -166,6 +192,7 @@ export type RideInput = z.infer<typeof rideSchema>;
 
 export const siteConfigSchema = z.object({
   marca: z.string().trim().min(1, "La marca es obligatoria"),
+  logoUrl: urlOpcional,
   heroTitulo: z.string().trim().optional().or(z.literal("")),
   heroSubtitulo: z.string().trim().optional().or(z.literal("")),
   heroFoto: urlOpcional,

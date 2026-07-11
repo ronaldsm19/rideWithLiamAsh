@@ -16,6 +16,13 @@ enum EstadoSolicitud {
   rechazada
 }
 
+enum EstadoPago {
+  sin_pagar
+  aparto
+  parcial
+  pagado
+}
+
 /// Un ride puede ser próximo (acepta inscripciones) o ya realizado (galería de fotos/videos).
 enum EstadoRide {
   proximo
@@ -96,8 +103,10 @@ model Ride {
   paradas              Parada[]
 
   // Inscripciones (por ride).
-  tomaInscripciones Boolean @default(false)
+  tomaInscripciones Boolean   @default(false)
   cuposMax          Int?
+  montoApartado     Int?
+  fechaLimitePago   DateTime?
 
   // Media.
   fotos  String[]
@@ -130,16 +139,27 @@ model Solicitud {
   respuestas       Json?
   estado           EstadoSolicitud @default(pendiente)
   motivoRechazo    String?
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+
+  // Pagos.
+  estadoPago  EstadoPago @default(sin_pagar)
+  montoTotal  Int?
+  montoPagado Int        @default(0)
+  notasPago   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([rideId, correo, marcaMoto, modeloMoto])
+  @@index([rideId, estadoPago])
 }
 
 /// Configuración global del sitio (un solo registro). Contenido editable desde el admin.
 model SiteConfig {
   id    String @id @default(auto()) @map("_id") @db.ObjectId
   marca String
+
+  // Logo (imagen editable desde el admin; si es null, se usa el SVG por defecto).
+  logoUrl String?
 
   // Hero
   heroTitulo    String?

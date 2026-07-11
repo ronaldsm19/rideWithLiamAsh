@@ -17,7 +17,7 @@ export default async function RealizadosPage() {
 
   return (
     <>
-      <NavMenu marca={config.marca} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
+      <NavMenu marca={config.marca} logoUrl={config.logoUrl} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
       <main id="top" className="flex flex-col pt-6">
         <SeccionRides
           variant="pasado"
@@ -26,9 +26,11 @@ export default async function RealizadosPage() {
           description="Tocá cualquier ride para ver la ruta, las fotos y los videos del recorrido."
           vacio="Todavía no hay rides realizados publicados. ¡Pronto los subimos!"
           rides={pasados}
+          logoUrl={config.logoUrl}
         />
         <SocialFooter
           marca={config.marca}
+          logoUrl={config.logoUrl}
           instagramUrl={config.instagramUrl}
           facebookUrl={config.facebookUrl}
           tiktokUrl={config.tiktokUrl}

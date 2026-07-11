@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import type { Ride, Solicitud } from "@prisma/client";
+import { formatearColones } from "@/lib/pago";
 
 const formateadorFecha = new Intl.DateTimeFormat("es-CR", {
   timeZone: "America/Costa_Rica",
@@ -28,7 +29,13 @@ function obtenerTransporter() {
 
 type RideEmail = Pick<
   Ride,
-  "titulo" | "fecha" | "horaSalida" | "lugarSalidaNombre" | "lugarSalidaDireccion"
+  | "titulo"
+  | "fecha"
+  | "horaSalida"
+  | "lugarSalidaNombre"
+  | "lugarSalidaDireccion"
+  | "fechaLimitePago"
+  | "montoApartado"
 >;
 
 function construirMensaje(
@@ -91,4 +98,51 @@ export async function enviarNotificacionEstado(
   } catch (error) {
     console.error("No se pudo enviar el correo de notificación:", error);
   }
+}
+
+/**
+ * Recordatorio de pago para un inscrito. Devuelve `true` si el envío de correos está
+ * habilitado (SMTP configurado) y `false` si está apagado, para que la UI avise.
+ */
+export async function enviarRecordatorioPago(
+  solicitud: Pick<Solicitud, "nombreCompleto" | "correo">,
+  ride: RideEmail,
+  { montoRestante }: { montoRestante: number }
+): Promise<boolean> {
+  if (process.env.EMAIL_ENABLED !== "true") return false;
+
+  const saldo =
+    montoRestante > 0
+      ? `Tenés un saldo pendiente de ${formatearColones(montoRestante)}.`
+      : "Según nuestros registros ya tenés el pago al día. Si ya completaste el pago, ignorá este mensaje.";
+
+  const lineas: string[] = [
+    `Hola ${solicitud.nombreCompleto},`,
+    "",
+    `Te escribimos sobre tu inscripción en "${ride.titulo}".`,
+    "",
+    saldo,
+  ];
+  if (ride.fechaLimitePago) {
+    lineas.push(
+      `Recordá que el ${formateadorFecha.format(ride.fechaLimitePago)} es la fecha límite para completar el pago y apartar tu campo.`
+    );
+  }
+  if (ride.montoApartado) {
+    lineas.push(`El depósito para apartar el campo es de ${formatearColones(ride.montoApartado)}.`);
+  }
+  lineas.push("", "Cualquier consulta respondé este correo. ¡Gracias y nos vemos en la ruta!");
+
+  try {
+    await obtenerTransporter().sendMail({
+      from: process.env.SMTP_FROM,
+      to: solicitud.correo,
+      subject: `Recordatorio de pago — "${ride.titulo}"`,
+      text: lineas.join("\n"),
+    });
+  } catch (error) {
+    console.error("No se pudo enviar el recordatorio de pago:", error);
+  }
+
+  return true;
 }

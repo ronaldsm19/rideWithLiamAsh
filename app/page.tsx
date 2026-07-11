@@ -33,7 +33,7 @@ export default async function Home() {
 
   return (
     <>
-      <NavMenu marca={config.marca} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
+      <NavMenu marca={config.marca} logoUrl={config.logoUrl} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
 
       <main id="top" className="flex flex-col">
         {/* ---------- Hero ---------- */}
@@ -133,6 +133,7 @@ export default async function Home() {
           vacio="Todavía no hay próximos rides publicados. ¡Volvé pronto!"
           rides={proximos}
           verTodosHref="/proximos"
+          logoUrl={config.logoUrl}
         />
 
         {/* ---------- Rides realizados ---------- */}
@@ -145,6 +146,7 @@ export default async function Home() {
           vacio="Todavía no hay rides realizados publicados. ¡Pronto los subimos!"
           rides={pasados}
           verTodosHref="/realizados"
+          logoUrl={config.logoUrl}
         />
 
         {/* ---------- Comunidad ---------- */}
@@ -161,6 +163,7 @@ export default async function Home() {
 
         <SocialFooter
           marca={config.marca}
+          logoUrl={config.logoUrl}
           instagramUrl={config.instagramUrl}
           facebookUrl={config.facebookUrl}
           tiktokUrl={config.tiktokUrl}

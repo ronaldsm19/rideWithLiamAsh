@@ -32,6 +32,8 @@ export type RideFormData = {
   destinoLng: number | null;
   tomaInscripciones: boolean;
   cuposMax: number | null;
+  montoApartado: number | null;
+  fechaLimitePago: string | Date | null;
   fotos: string[];
   videos: { plataforma: "youtube" | "tiktok"; url: string; titulo: string | null }[];
   paradas: { nombre: string; descripcion: string | null; lat: number; lng: number; orden: number; fotos: string[] }[];
@@ -71,6 +73,8 @@ function estadoInicial(ride?: RideFormData) {
     destinoLng: n(ride?.destinoLng),
     tomaInscripciones: ride?.tomaInscripciones ?? false,
     cuposMax: n(ride?.cuposMax),
+    montoApartado: n(ride?.montoApartado),
+    fechaLimitePago: ride?.fechaLimitePago ? new Date(ride.fechaLimitePago).toISOString().slice(0, 10) : "",
     fotos: ride?.fotos ?? [],
     videos: (ride?.videos ?? []).map((v) => ({ plataforma: v.plataforma, url: v.url, titulo: s(v.titulo) })) as VideoForm[],
     paradas: (ride?.paradas ?? []).map((p) => ({
@@ -133,6 +137,9 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
       destinoLng: num(form.destinoLng),
       tomaInscripciones: form.tomaInscripciones,
       cuposMax: num(form.cuposMax),
+      montoApartado: num(form.montoApartado),
+      // Mediodía UTC para que la fecha se muestre correcta en Costa Rica (UTC-6).
+      fechaLimitePago: form.fechaLimitePago ? `${form.fechaLimitePago}T12:00:00.000Z` : undefined,
       fotos: form.fotos.map((f) => f.trim()).filter(Boolean),
       videos: form.videos
         .filter((v) => v.url.trim())
@@ -294,9 +301,17 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
           Este ride recibe inscripciones
         </label>
         {form.tomaInscripciones && (
-          <Campo label="Cupo máximo">
-            <input type="number" className="field sm:max-w-xs" value={form.cuposMax} onChange={(e) => set("cuposMax", e.target.value)} />
-          </Campo>
+          <div className="grid gap-5 sm:grid-cols-3">
+            <Campo label="Cupo máximo">
+              <input type="number" className="field" value={form.cuposMax} onChange={(e) => set("cuposMax", e.target.value)} />
+            </Campo>
+            <Campo label="Monto para apartar (₡)">
+              <input type="number" className="field" placeholder="10000" value={form.montoApartado} onChange={(e) => set("montoApartado", e.target.value)} />
+            </Campo>
+            <Campo label="Fecha límite de pago">
+              <input type="date" className="field" value={form.fechaLimitePago} onChange={(e) => set("fechaLimitePago", e.target.value)} />
+            </Campo>
+          </div>
         )}
       </fieldset>
 

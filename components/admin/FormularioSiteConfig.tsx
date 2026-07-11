@@ -7,6 +7,7 @@ import SubidorImagenes from "@/components/admin/SubidorImagenes";
 
 export type SiteConfigFormData = {
   marca: string;
+  logoUrl: string | null;
   heroTitulo: string | null;
   heroSubtitulo: string | null;
   heroFoto: string | null;
@@ -29,6 +30,7 @@ export default function FormularioSiteConfig({ config }: { config: SiteConfigFor
   const router = useRouter();
   const [form, setForm] = useState({
     marca: s(config.marca),
+    logoUrl: s(config.logoUrl),
     heroTitulo: s(config.heroTitulo),
     heroSubtitulo: s(config.heroSubtitulo),
     heroFoto: s(config.heroFoto),
@@ -105,6 +107,19 @@ export default function FormularioSiteConfig({ config }: { config: SiteConfigFor
         <Campo label="Nombre de la marca">
           <input className="field" value={form.marca} onChange={(e) => set("marca", e.target.value)} />
         </Campo>
+        <div>
+          <p className="mb-1 text-sm font-medium text-muted">Logo de la marca</p>
+          <p className="mb-2 text-xs text-faint">
+            Se usa en el menú, el pie de página y como ícono de la pestaña. Si lo dejás vacío, se
+            muestra el logo por defecto. Ideal: PNG con fondo transparente.
+          </p>
+          <SubidorImagenes
+            urls={form.logoUrl ? [form.logoUrl] : []}
+            onChange={(a) => set("logoUrl", a[0] ?? "")}
+            carpeta="sitio"
+            max={1}
+          />
+        </div>
         <Campo label="Título del hero">
           <input className="field" value={form.heroTitulo} onChange={(e) => set("heroTitulo", e.target.value)} />
         </Campo>

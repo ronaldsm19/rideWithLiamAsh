@@ -77,7 +77,7 @@ export default async function RideDetalle({ params }: { params: Promise<{ id: st
       <header className="sticky top-0 z-50">
         <nav className="glass mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex min-w-0 items-center gap-2.5 font-semibold tracking-tight">
-            <Logo className="h-5 w-auto shrink-0 text-fg" />
+            <Logo className="h-5 w-auto shrink-0 text-fg" src={config.logoUrl} />
             <span className="truncate">{config.marca}</span>
           </Link>
           <Link href="/#proximos" className="btn btn-secondary btn-sm">

@@ -32,6 +32,7 @@ export default function SeccionRides({
   vacio,
   rides,
   verTodosHref,
+  logoUrl,
 }: {
   id?: string;
   variant: "proximo" | "pasado";
@@ -41,6 +42,7 @@ export default function SeccionRides({
   vacio: string;
   rides: Ride[];
   verTodosHref?: string;
+  logoUrl?: string | null;
 }) {
   return (
     <Section id={id} eyebrow={eyebrow} title={title} description={description}>
@@ -55,7 +57,7 @@ export default function SeccionRides({
                   href={`/rides/${ride.id}`}
                   className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
-                  <RideCard variant={variant} ride={aCard(ride)} />
+                  <RideCard variant={variant} ride={aCard(ride)} logoUrl={logoUrl} />
                 </Link>
               </Reveal>
             ))}

@@ -5,7 +5,7 @@ function esApiAdminProtegida(pathname: string) {
   return (
     // El POST público a /api/solicitudes queda abierto; solo se protege /api/solicitudes/{id}.
     /^\/api\/solicitudes\/[^/]+$/.test(pathname) ||
-    /^\/api\/rides(\/[^/]+)?$/.test(pathname) ||
+    /^\/api\/rides(?:\/[^/]+)*$/.test(pathname) ||
     /^\/api\/site-config(\/[^/]+)?$/.test(pathname) ||
     /^\/api\/upload$/.test(pathname)
   );

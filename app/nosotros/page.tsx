@@ -13,7 +13,7 @@ export default async function NosotrosPage() {
 
   return (
     <>
-      <NavMenu marca={config.marca} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
+      <NavMenu marca={config.marca} logoUrl={config.logoUrl} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
       <main id="top" className="flex flex-col pt-6">
         <AboutUs
           titulo={config.aboutTitulo || "Sobre nosotros"}
@@ -22,6 +22,7 @@ export default async function NosotrosPage() {
         />
         <SocialFooter
           marca={config.marca}
+          logoUrl={config.logoUrl}
           instagramUrl={config.instagramUrl}
           facebookUrl={config.facebookUrl}
           tiktokUrl={config.tiktokUrl}

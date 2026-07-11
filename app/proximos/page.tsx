@@ -17,7 +17,7 @@ export default async function ProximosPage() {
 
   return (
     <>
-      <NavMenu marca={config.marca} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
+      <NavMenu marca={config.marca} logoUrl={config.logoUrl} links={LINKS_NAV} ctaHref="/comunidad" ctaLabel="Sumate" />
       <main id="top" className="flex flex-col pt-6">
         <SeccionRides
           variant="proximo"
@@ -26,9 +26,11 @@ export default async function ProximosPage() {
           description="Sumate a las próximas rodadas. Revisá la ruta, la fecha y reservá tu cupo."
           vacio="Todavía no hay próximos rides publicados. ¡Volvé pronto!"
           rides={proximos}
+          logoUrl={config.logoUrl}
         />
         <SocialFooter
           marca={config.marca}
+          logoUrl={config.logoUrl}
           instagramUrl={config.instagramUrl}
           facebookUrl={config.facebookUrl}
           tiktokUrl={config.tiktokUrl}

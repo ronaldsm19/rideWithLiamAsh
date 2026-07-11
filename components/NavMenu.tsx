@@ -8,11 +8,13 @@ export type NavLink = { href: string; label: string };
 
 export default function NavMenu({
   marca,
+  logoUrl,
   links,
   ctaHref = "#comunidad",
   ctaLabel = "Sumate",
 }: {
   marca: string;
+  logoUrl?: string | null;
   links: NavLink[];
   ctaHref?: string;
   ctaLabel?: string;
@@ -27,7 +29,7 @@ export default function NavMenu({
           className="flex min-w-0 items-center gap-2.5 font-semibold tracking-tight"
           title="Acceso organizador"
         >
-          <Logo className="h-5 w-auto shrink-0 text-fg" />
+          <Logo className="h-5 w-auto shrink-0 text-fg" src={logoUrl} />
           <span className="truncate">{marca}</span>
         </Link>
 

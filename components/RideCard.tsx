@@ -25,9 +25,11 @@ const formatoFecha = new Intl.DateTimeFormat("es-CR", {
 export default function RideCard({
   ride,
   variant,
+  logoUrl,
 }: {
   ride: RideCardData;
   variant: "proximo" | "pasado";
+  logoUrl?: string | null;
 }) {
   const cover = ride.fotos[0];
   const fecha = formatoFecha.format(ride.fecha);
@@ -45,8 +47,8 @@ export default function RideCard({
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="grid h-full w-full place-items-center">
-            <Logo className="h-10 w-auto text-black/15" />
+          <div className="grid h-full w-full place-items-center opacity-[0.15]">
+            <Logo className="h-10 w-auto text-black" src={logoUrl} />
           </div>
         )}
 

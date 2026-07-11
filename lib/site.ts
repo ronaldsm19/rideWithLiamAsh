@@ -8,6 +8,7 @@ import type { SiteConfig } from "@prisma/client";
 export const SITE_CONFIG_DEFAULT: SiteConfig = {
   id: "",
   marca: "Ride with Liam and Ash",
+  logoUrl: null,
   heroTitulo: null,
   heroSubtitulo: null,
   heroFoto: null,

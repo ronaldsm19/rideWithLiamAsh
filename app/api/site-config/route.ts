@@ -11,6 +11,7 @@ function limpiar(valor: string | undefined | null): string | null {
 function aSiteData(input: SiteConfigInput) {
   return {
     marca: input.marca,
+    logoUrl: limpiar(input.logoUrl),
     heroTitulo: limpiar(input.heroTitulo),
     heroSubtitulo: limpiar(input.heroSubtitulo),
     heroFoto: limpiar(input.heroFoto),
