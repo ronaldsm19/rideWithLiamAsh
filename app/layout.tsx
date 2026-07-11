@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { obtenerSiteConfig } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,14 +13,21 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Rodada en Moto · Invitación",
-  description:
-    "Sumate a la rodada: ruta, paradas, cupos y la inscripción, todo en un solo lugar.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await obtenerSiteConfig();
+  return {
+    title: {
+      default: `${config.marca} · Rodadas en moto`,
+      template: `%s · ${config.marca}`,
+    },
+    description:
+      config.heroSubtitulo ||
+      "Rodadas en moto: próximas salidas, rides realizados y comunidad.",
+  };
+}
 
 export const viewport: Viewport = {
-  themeColor: "#08080b",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };

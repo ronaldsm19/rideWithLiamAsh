@@ -5,7 +5,7 @@ import { SESSION_COOKIE, verificarTokenSesion } from "@/lib/session";
 import FormularioLogin from "@/components/admin/FormularioLogin";
 
 export const metadata: Metadata = {
-  title: "Iniciar sesión · Rodada en Moto",
+  title: "Iniciar sesión",
 };
 
 export default async function AdminLoginPage() {

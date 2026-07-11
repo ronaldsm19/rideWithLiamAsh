@@ -16,7 +16,33 @@ enum EstadoSolicitud {
   rechazada
 }
 
-/// Parada intermedia de la rodada, embebida dentro de Evento.
+/// Un ride puede ser próximo (acepta inscripciones) o ya realizado (galería de fotos/videos).
+enum EstadoRide {
+  proximo
+  pasado
+}
+
+enum Dificultad {
+  facil
+  moderada
+  dificil
+}
+
+enum PlataformaVideo {
+  youtube
+  tiktok
+}
+
+enum TipoCampo {
+  texto
+  numero
+  email
+  telefono
+  select
+  checkbox
+}
+
+/// Parada intermedia de la ruta, embebida dentro de Ride.
 type Parada {
   nombre      String
   descripcion String?
@@ -26,31 +52,71 @@ type Parada {
   orden       Int
 }
 
-/// Configuración de la rodada (un solo registro).
-model Evento {
-  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
-  nombre               String
-  descripcion          String
-  fecha                DateTime
-  horaSalida           String
-  lugarSalidaNombre    String
-  lugarSalidaDireccion String
-  salidaLat            Float
-  salidaLng            Float
-  destinoNombre        String
-  destinoDireccion     String
-  destinoLat           Float
-  destinoLng           Float
-  cuposMax             Int
-  fotosSalida          String[]
-  paradas              Parada[]
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+/// Link a un video (YouTube o TikTok) de un ride realizado, embebido dentro de Ride.
+type Video {
+  plataforma PlataformaVideo
+  url        String
+  titulo     String?
 }
 
-/// Solicitud de inscripción de un motociclista a la rodada.
+/// Campo personalizado del formulario de inscripción, definido por ride desde el admin.
+type CampoFormulario {
+  etiqueta  String
+  clave     String
+  tipo      TipoCampo
+  opciones  String[]
+  requerido Boolean
+  ayuda     String?
+  orden     Int
+  activo    Boolean
+}
+
+/// Un ride (rodada): próximo o ya realizado. Reemplaza al viejo modelo de evento único.
+model Ride {
+  id               String      @id @default(auto()) @map("_id") @db.ObjectId
+  titulo           String
+  descripcion      String
+  descripcionLarga String?
+  fecha            DateTime
+  estado           EstadoRide  @default(proximo)
+  publicado        Boolean     @default(true)
+  dificultad       Dificultad?
+  distanciaKm      Float?
+  horaSalida       String?
+
+  // Ruta / mapa: todo opcional para que un ride realizado pueda ser solo fotos + videos.
+  lugarSalidaNombre    String?
+  lugarSalidaDireccion String?
+  salidaLat            Float?
+  salidaLng            Float?
+  destinoNombre        String?
+  destinoDireccion     String?
+  destinoLat           Float?
+  destinoLng           Float?
+  paradas              Parada[]
+
+  // Inscripciones (por ride).
+  tomaInscripciones Boolean @default(false)
+  cuposMax          Int?
+
+  // Media.
+  fotos  String[]
+  videos Video[]
+
+  // Campos personalizados del formulario de inscripción.
+  campos CampoFormulario[]
+
+  solicitudes Solicitud[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Solicitud de inscripción de un motociclista a un ride específico.
 model Solicitud {
   id               String          @id @default(auto()) @map("_id") @db.ObjectId
+  rideId           String          @db.ObjectId
+  ride             Ride            @relation(fields: [rideId], references: [id], onDelete: Cascade)
   nombreCompleto   String
   correo           String
   marcaMoto        String
@@ -61,10 +127,41 @@ model Solicitud {
   equipoCasco      Boolean
   equipoGuantes    Boolean
   equipoChaqueta   Boolean
+  respuestas       Json?
   estado           EstadoSolicitud @default(pendiente)
   motivoRechazo    String?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
-  @@index([correo, marcaMoto, modeloMoto])
+  @@index([rideId, correo, marcaMoto, modeloMoto])
+}
+
+/// Configuración global del sitio (un solo registro). Contenido editable desde el admin.
+model SiteConfig {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  marca String
+
+  // Hero
+  heroTitulo    String?
+  heroSubtitulo String?
+  heroFoto      String?
+
+  // Sobre Nosotros
+  aboutTitulo String?
+  aboutTexto  String
+  aboutFotos  String[]
+
+  // Comunidad / WhatsApp
+  comunidadTexto  String?
+  whatsappNumero  String?
+  whatsappMensaje String?
+
+  // Redes sociales
+  instagramUrl String?
+  facebookUrl  String?
+  tiktokUrl    String?
+  youtubeUrl   String?
+  wikilocUrl   String?
+
+  updatedAt DateTime @updatedAt
 }

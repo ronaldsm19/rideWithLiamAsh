@@ -33,8 +33,8 @@ export default function CuposIndicator({ cuposMax, cuposAprobados }: CuposIndica
         <span
           className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium ${
             llenos
-              ? "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25"
-              : "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25"
+              ? "bg-amber-100 text-amber-700 ring-1 ring-amber-400/40"
+              : "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-400/40"
           }`}
         >
           <span className={`h-2 w-2 rounded-full ${llenos ? "bg-amber-400" : "bg-emerald-400"}`}>
@@ -51,7 +51,7 @@ export default function CuposIndicator({ cuposMax, cuposAprobados }: CuposIndica
       </div>
 
       {/* Progress track */}
-      <div className="mt-6 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/5">
+      <div className="mt-6 h-2.5 w-full overflow-hidden rounded-full bg-black/[0.06] ring-1 ring-inset ring-black/5">
         <div
           className="relative h-full rounded-full"
           style={{

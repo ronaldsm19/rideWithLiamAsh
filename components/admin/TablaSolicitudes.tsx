@@ -19,13 +19,16 @@ export type SolicitudFila = {
   equipoChaqueta: boolean;
   estado: "pendiente" | "aprobada" | "rechazada";
   motivoRechazo: string | null;
+  respuestas?: unknown;
   createdAt: Date;
 };
 
+type CampoRef = { clave: string; etiqueta: string };
+
 const ESTILOS_ESTADO: Record<SolicitudFila["estado"], string> = {
-  pendiente: "bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25",
-  aprobada: "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25",
-  rechazada: "bg-red-400/15 text-red-300 ring-1 ring-red-400/25",
+  pendiente: "bg-amber-100 text-amber-700 ring-1 ring-amber-400/30",
+  aprobada: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-400/30",
+  rechazada: "bg-red-100 text-red-700 ring-1 ring-red-400/30",
 };
 
 const ETIQUETAS_ESTADO: Record<SolicitudFila["estado"], string> = {
@@ -47,7 +50,7 @@ function Requisito({ etiqueta, cumple }: { etiqueta: string; cumple: boolean }) 
   return (
     <span
       className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${
-        cumple ? "bg-emerald-400/12 text-emerald-300" : "bg-white/5 text-faint"
+        cumple ? "bg-emerald-100 text-emerald-700" : "bg-black/5 text-faint"
       }`}
     >
       {cumple ? "✓" : "✗"} {etiqueta}
@@ -55,7 +58,37 @@ function Requisito({ etiqueta, cumple }: { etiqueta: string; cumple: boolean }) 
   );
 }
 
-export default function TablaSolicitudes({ solicitudes }: { solicitudes: SolicitudFila[] }) {
+function RespuestasCampos({ respuestas, campos }: { respuestas: unknown; campos: CampoRef[] }) {
+  if (!respuestas || typeof respuestas !== "object" || Array.isArray(respuestas)) return null;
+  const r = respuestas as Record<string, unknown>;
+  const items = campos.filter((c) => {
+    const v = r[c.clave];
+    return v !== undefined && v !== null && v !== "";
+  });
+  if (items.length === 0) return null;
+
+  return (
+    <div className="mt-1.5 space-y-0.5">
+      {items.map((c) => {
+        const v = r[c.clave];
+        const texto = typeof v === "boolean" ? (v ? "Sí" : "No") : String(v);
+        return (
+          <p key={c.clave} className="text-xs text-faint">
+            <span className="font-medium text-muted">{c.etiqueta}:</span> {texto}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+export default function TablaSolicitudes({
+  solicitudes,
+  campos = [],
+}: {
+  solicitudes: SolicitudFila[];
+  campos?: CampoRef[];
+}) {
   const router = useRouter();
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +163,7 @@ export default function TablaSolicitudes({ solicitudes }: { solicitudes: Solicit
 
   if (solicitudes.length === 0) {
     return (
-      <p className="rounded-2xl border border-line bg-white/[0.02] px-5 py-10 text-center text-muted">
+      <p className="rounded-2xl border border-line bg-black/[0.02] px-5 py-10 text-center text-muted">
         No hay solicitudes en esta categoría.
       </p>
     );
@@ -146,7 +179,7 @@ export default function TablaSolicitudes({ solicitudes }: { solicitudes: Solicit
 
       <div className="glass overflow-x-auto rounded-2xl">
         <table className="w-full min-w-[800px] text-sm">
-          <thead className="border-b border-line bg-white/[0.02] text-left text-xs uppercase tracking-wider text-faint">
+          <thead className="border-b border-line bg-black/[0.02] text-left text-xs uppercase tracking-wider text-faint">
             <tr>
               <th className="px-4 py-3.5 font-medium">Solicitante</th>
               <th className="px-4 py-3.5 font-medium">Moto</th>
@@ -158,10 +191,11 @@ export default function TablaSolicitudes({ solicitudes }: { solicitudes: Solicit
           </thead>
           <tbody className="divide-y divide-[var(--color-line)]">
             {solicitudes.map((s) => (
-              <tr key={s.id} className="transition-colors hover:bg-white/[0.025]">
+              <tr key={s.id} className="transition-colors hover:bg-black/[0.02]">
                 <td className="px-4 py-3">
                   <p className="font-medium text-fg">{s.nombreCompleto}</p>
                   <p className="text-faint">{s.correo}</p>
+                  {campos.length > 0 && <RespuestasCampos respuestas={s.respuestas} campos={campos} />}
                 </td>
                 <td className="px-4 py-3">
                   <p className="text-fg">

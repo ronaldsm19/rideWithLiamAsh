@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import type { Evento, Solicitud } from "@prisma/client";
+import type { Ride, Solicitud } from "@prisma/client";
 
 const formateadorFecha = new Intl.DateTimeFormat("es-CR", {
   timeZone: "America/Costa_Rica",
@@ -26,23 +26,33 @@ function obtenerTransporter() {
   return transporter;
 }
 
+type RideEmail = Pick<
+  Ride,
+  "titulo" | "fecha" | "horaSalida" | "lugarSalidaNombre" | "lugarSalidaDireccion"
+>;
+
 function construirMensaje(
   solicitud: Pick<Solicitud, "nombreCompleto" | "estado" | "motivoRechazo">,
-  evento: Pick<Evento, "nombre" | "fecha" | "horaSalida" | "lugarSalidaNombre" | "lugarSalidaDireccion">
+  ride: RideEmail
 ) {
-  const fecha = formateadorFecha.format(evento.fecha);
+  const fecha = formateadorFecha.format(ride.fecha);
+  const lineasSalida: string[] = [];
+  if (ride.horaSalida) lineasSalida.push(`Hora de salida: ${ride.horaSalida}`);
+  if (ride.lugarSalidaNombre) {
+    const direccion = ride.lugarSalidaDireccion ? ` (${ride.lugarSalidaDireccion})` : "";
+    lineasSalida.push(`Punto de salida: ${ride.lugarSalidaNombre}${direccion}`);
+  }
 
   if (solicitud.estado === "aprobada") {
     return {
-      asunto: `¡Tu lugar en "${evento.nombre}" está confirmado!`,
+      asunto: `¡Tu lugar en "${ride.titulo}" está confirmado!`,
       texto: [
         `Hola ${solicitud.nombreCompleto},`,
         "",
-        `¡Buenas noticias! Tu solicitud para "${evento.nombre}" fue aprobada.`,
+        `¡Buenas noticias! Tu solicitud para "${ride.titulo}" fue aprobada.`,
         "",
         `Fecha: ${fecha}`,
-        `Hora de salida: ${evento.horaSalida}`,
-        `Punto de salida: ${evento.lugarSalidaNombre} (${evento.lugarSalidaDireccion})`,
+        ...lineasSalida,
         "",
         "Te esperamos. ¡Nos vemos en la ruta!",
       ].join("\n"),
@@ -50,26 +60,26 @@ function construirMensaje(
   }
 
   return {
-    asunto: `Sobre tu solicitud para "${evento.nombre}"`,
+    asunto: `Sobre tu solicitud para "${ride.titulo}"`,
     texto: [
       `Hola ${solicitud.nombreCompleto},`,
       "",
-      `Gracias por tu interés en "${evento.nombre}". Por esta vez no podemos confirmar tu lugar.`,
+      `Gracias por tu interés en "${ride.titulo}". Por esta vez no podemos confirmar tu lugar.`,
       "",
       `Motivo: ${solicitud.motivoRechazo ?? "No especificado"}`,
       "",
-      "¡Esperamos contar con vos en una próxima rodada!",
+      "¡Esperamos contar con vos en un próximo ride!",
     ].join("\n"),
   };
 }
 
 export async function enviarNotificacionEstado(
   solicitud: Pick<Solicitud, "nombreCompleto" | "correo" | "estado" | "motivoRechazo">,
-  evento: Pick<Evento, "nombre" | "fecha" | "horaSalida" | "lugarSalidaNombre" | "lugarSalidaDireccion">
+  ride: RideEmail
 ) {
   if (process.env.EMAIL_ENABLED !== "true") return;
 
-  const { asunto, texto } = construirMensaje(solicitud, evento);
+  const { asunto, texto } = construirMensaje(solicitud, ride);
 
   try {
     await obtenerTransporter().sendMail({

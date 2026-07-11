@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Design tokens — "Night Ride" cinematic dark theme
+   Design tokens — "Daylight Ride" clean light theme
    ============================================================ */
 @theme {
-  --color-bg: #08080b;
-  --color-bg-soft: #0d0d12;
-  --color-surface: #131318;
-  --color-fg: #f5f5f7;
-  --color-muted: #a1a1aa;
-  --color-faint: #71717a;
-  --color-line: rgba(255, 255, 255, 0.08);
+  --color-bg: #ffffff;
+  --color-bg-soft: #f6f6f8;
+  --color-surface: #ffffff;
+  --color-fg: #0f0f12;
+  --color-muted: #52525b;
+  --color-faint: #8a8a93;
+  --color-line: rgba(0, 0, 0, 0.09);
   --color-accent: #ff7a3d;
   --color-accent-2: #ff3d6e;
   --color-accent-soft: #ffb088;
+  --color-accent-ink: #e0551f;
 }
 
 @theme inline {
@@ -26,7 +27,7 @@
    ============================================================ */
 :root {
   --nav-h: 4rem;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * {
@@ -48,7 +49,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Ambient page glow that lives behind everything */
+/* Ambient page glow — a faint warm tint on the white canvas */
 body::before {
   content: "";
   position: fixed;
@@ -56,14 +57,14 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 40rem at 12% -8%, rgba(255, 122, 61, 0.12), transparent 60%),
-    radial-gradient(50rem 38rem at 100% 0%, rgba(255, 61, 110, 0.1), transparent 55%),
-    radial-gradient(70rem 50rem at 50% 120%, rgba(99, 102, 241, 0.08), transparent 60%);
+    radial-gradient(60rem 40rem at 12% -8%, rgba(255, 122, 61, 0.06), transparent 60%),
+    radial-gradient(50rem 38rem at 100% 0%, rgba(255, 61, 110, 0.05), transparent 55%),
+    radial-gradient(70rem 50rem at 50% 120%, rgba(255, 122, 61, 0.04), transparent 60%);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  color: var(--color-fg);
 }
 
 /* Custom scrollbar */
@@ -75,12 +76,12 @@ body::before {
   background: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.18);
   border-radius: 999px;
   border: 3px solid var(--color-bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.3);
 }
 
 :focus-visible {
@@ -95,7 +96,7 @@ body::before {
 @layer components {
   /* ---- Typography helpers ---- */
   .text-gradient {
-    background: linear-gradient(115deg, #ffffff 0%, #ffd9c2 38%, var(--color-accent) 70%, var(--color-accent-2) 100%);
+    background: linear-gradient(115deg, var(--color-fg) 0%, var(--color-accent) 58%, var(--color-accent-2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -103,7 +104,7 @@ body::before {
 
   .eyebrow {
     @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em];
-    color: var(--color-accent-soft);
+    color: var(--color-accent-ink);
   }
   .eyebrow::before {
     content: "";
@@ -119,22 +120,24 @@ body::before {
 
   /* ---- Surfaces ---- */
   .glass {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+    background: rgba(255, 255, 255, 0.72);
     border: 1px solid var(--color-line);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px -22px rgba(0, 0, 0, 0.35);
   }
 
   .card {
     @apply relative overflow-hidden rounded-2xl p-6;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    background: var(--color-surface);
     border: 1px solid var(--color-line);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 12px 28px -20px rgba(0, 0, 0, 0.25);
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s, box-shadow 0.5s;
   }
   .card:hover {
     transform: translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+    border-color: rgba(0, 0, 0, 0.16);
+    box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.28);
   }
 
   /* ---- Buttons (variants are self-contained so they work standalone) ---- */
@@ -166,30 +169,30 @@ body::before {
   .btn-primary {
     color: #1a0a02;
     background: linear-gradient(135deg, var(--color-accent-soft), var(--color-accent) 45%, var(--color-accent-2));
-    box-shadow: 0 10px 30px -10px rgba(255, 122, 61, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow: 0 10px 30px -10px rgba(255, 122, 61, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
   .btn-primary:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 18px 44px -12px rgba(255, 92, 80, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    box-shadow: 0 18px 44px -12px rgba(255, 92, 80, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 
   .btn-secondary {
     @apply text-fg;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(0, 0, 0, 0.045);
     border: 1px solid var(--color-line);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
   }
   .btn-secondary:hover:not(:disabled) {
     transform: translateY(-2px);
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.07);
+    border-color: rgba(0, 0, 0, 0.16);
   }
 
   .btn-danger {
     @apply text-white;
     background: linear-gradient(135deg, #fb5d5d, #d61f4d);
-    box-shadow: 0 10px 30px -12px rgba(214, 31, 77, 0.7);
+    box-shadow: 0 10px 30px -12px rgba(214, 31, 77, 0.5);
   }
   .btn-danger:hover:not(:disabled) {
     transform: translateY(-2px);
@@ -213,7 +216,7 @@ body::before {
   /* ---- Form controls ---- */
   .field {
     @apply block w-full rounded-xl px-4 py-3 text-sm text-fg;
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(0, 0, 0, 0.025);
     border: 1px solid var(--color-line);
     transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
   }
@@ -221,11 +224,11 @@ body::before {
     color: var(--color-faint);
   }
   .field:hover {
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(0, 0, 0, 0.16);
   }
   .field:focus {
     outline: none;
-    background: rgba(255, 255, 255, 0.06);
+    background: #ffffff;
     border-color: color-mix(in srgb, var(--color-accent) 70%, transparent);
     box-shadow: 0 0 0 4px rgba(255, 122, 61, 0.16);
   }
@@ -249,12 +252,12 @@ body::before {
   z-index: 0;
   pointer-events: none;
   filter: blur(40px);
-  opacity: 0.9;
+  opacity: 0.4;
   background:
     radial-gradient(35% 45% at 20% 25%, rgba(255, 122, 61, 0.55), transparent 70%),
     radial-gradient(30% 40% at 80% 20%, rgba(255, 61, 110, 0.45), transparent 70%),
-    radial-gradient(40% 50% at 65% 80%, rgba(120, 90, 255, 0.4), transparent 70%),
-    radial-gradient(30% 35% at 30% 75%, rgba(255, 176, 136, 0.35), transparent 70%);
+    radial-gradient(40% 50% at 65% 80%, rgba(255, 176, 136, 0.4), transparent 70%),
+    radial-gradient(30% 35% at 30% 75%, rgba(255, 122, 61, 0.3), transparent 70%);
   background-size: 200% 200%;
   animation: aurora-drift 18s ease-in-out infinite alternate;
 }
@@ -270,14 +273,14 @@ body::before {
   }
 }
 
-/* Grain/texture overlay to kill banding on gradients */
+/* Grain/texture overlay to kill banding on gradients (mostly over hero photos) */
 .grain {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: overlay;
+  opacity: 0.28;
+  mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
 }
 
@@ -306,7 +309,7 @@ body::before {
 
 /* Shimmer placeholder for images while they load */
 .shimmer {
-  background: linear-gradient(110deg, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 70%);
+  background: linear-gradient(110deg, rgba(0, 0, 0, 0.04) 30%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.04) 70%);
   background-size: 220% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -346,26 +349,21 @@ body::before {
 }
 
 /* ============================================================
-   Leaflet — make it match the dark theme
+   Leaflet — light basemap to match the theme
    ============================================================ */
 .leaflet-container {
-  background: #0b0b10 !important;
+  background: #eef0f2 !important;
   font-family: var(--font-sans) !important;
 }
-.leaflet-tile {
-  filter: brightness(0.92) contrast(1.05);
-}
 .leaflet-popup-content-wrapper {
-  background: rgba(20, 20, 26, 0.92) !important;
+  background: #ffffff !important;
   color: var(--color-fg) !important;
   border: 1px solid var(--color-line) !important;
   border-radius: 12px !important;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.35) !important;
 }
 .leaflet-popup-tip {
-  background: rgba(20, 20, 26, 0.92) !important;
+  background: #ffffff !important;
 }
 .leaflet-popup-content a,
 .leaflet-popup-content strong {
@@ -373,12 +371,12 @@ body::before {
 }
 .leaflet-bar a,
 .leaflet-bar a:hover {
-  background: rgba(20, 20, 26, 0.9) !important;
+  background: #ffffff !important;
   color: var(--color-fg) !important;
   border-color: var(--color-line) !important;
 }
 .leaflet-control-attribution {
-  background: rgba(8, 8, 11, 0.6) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
   color: var(--color-faint) !important;
 }
 .leaflet-control-attribution a {
@@ -387,7 +385,7 @@ body::before {
 
 /* Glowing route + markers */
 .leaflet-overlay-pane path {
-  filter: drop-shadow(0 0 6px rgba(255, 122, 61, 0.7));
+  filter: drop-shadow(0 0 5px rgba(255, 122, 61, 0.6));
 }
 
 /* ============================================================

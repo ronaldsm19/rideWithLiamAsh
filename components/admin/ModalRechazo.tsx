@@ -20,7 +20,7 @@ export default function ModalRechazo({
 
   return (
     <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="glass modal-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div className="modal-card w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
         <h2 className="text-lg font-semibold text-fg">Rechazar solicitud</h2>
         <p className="mt-1 text-sm text-muted">
           Solicitante: <span className="font-medium text-fg">{nombreSolicitante}</span>
@@ -32,7 +32,7 @@ export default function ModalRechazo({
               key={predefinido}
               type="button"
               onClick={() => setMotivo(predefinido)}
-              className="rounded-full border border-line bg-white/[0.04] px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-white/20 hover:text-fg"
+              className="rounded-full border border-line bg-black/[0.03] px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-black/20 hover:text-fg"
             >
               {predefinido}
             </button>

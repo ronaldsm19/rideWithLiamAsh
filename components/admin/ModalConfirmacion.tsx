@@ -19,7 +19,7 @@ export default function ModalConfirmacion({
 }: ModalConfirmacionProps) {
   return (
     <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="glass modal-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div className="modal-card w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
         <h2 className="text-lg font-semibold text-fg">{titulo}</h2>
         <p className="mt-2 text-sm text-muted">{mensaje}</p>
 

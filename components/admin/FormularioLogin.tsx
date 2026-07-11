@@ -51,7 +51,7 @@ export default function FormularioLogin() {
       </label>
 
       {error && (
-        <p className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
+        <p className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">
           {error}
         </p>
       )}

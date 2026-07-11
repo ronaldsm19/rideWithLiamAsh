@@ -1,69 +1,63 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { ESTADOS_SOLICITUD } from "@/lib/validation";
-import BotonCerrarSesion from "@/components/admin/BotonCerrarSesion";
-import ContadoresAdmin from "@/components/admin/ContadoresAdmin";
-import FiltrosEstado from "@/components/admin/FiltrosEstado";
-import TablaSolicitudes from "@/components/admin/TablaSolicitudes";
+import { obtenerSiteConfig } from "@/lib/site";
+import AdminHeader from "@/components/admin/AdminHeader";
 
 export const metadata: Metadata = {
-  title: "Panel de administración · Rodada en Moto",
+  title: "Panel de administración",
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ estado?: string }>;
-}) {
-  const { estado } = await searchParams;
-
-  const [evento, solicitudes] = await Promise.all([
-    prisma.evento.findFirst({ orderBy: { createdAt: "asc" } }),
-    prisma.solicitud.findMany({ orderBy: { createdAt: "desc" } }),
+export default async function AdminHub() {
+  const [config, totalRides, proximos, pendientes] = await Promise.all([
+    obtenerSiteConfig(),
+    prisma.ride.count(),
+    prisma.ride.count({ where: { estado: "proximo" } }),
+    prisma.solicitud.count({ where: { estado: "pendiente" } }),
   ]);
 
-  const contadores = {
-    total: solicitudes.length,
-    pendiente: solicitudes.filter((s) => s.estado === "pendiente").length,
-    aprobada: solicitudes.filter((s) => s.estado === "aprobada").length,
-    rechazada: solicitudes.filter((s) => s.estado === "rechazada").length,
-  };
-
-  const estadoFiltro = ESTADOS_SOLICITUD.find((e) => e === estado);
-  const solicitudesFiltradas = estadoFiltro
-    ? solicitudes.filter((s) => s.estado === estadoFiltro)
-    : solicitudes;
+  const stats = [
+    { etiqueta: "Rides", valor: totalRides },
+    { etiqueta: "Próximos", valor: proximos },
+    { etiqueta: "Inscripciones pendientes", valor: pendientes },
+  ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <header className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <span className="eyebrow">Organizador</span>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">Panel de administración</h1>
-          {evento && <p className="mt-1 text-muted">{evento.nombre}</p>}
-        </div>
-        <BotonCerrarSesion />
-      </header>
+    <main className="mx-auto max-w-5xl px-4 py-10">
+      <AdminHeader titulo="Panel de administración" subtitulo={config.marca} />
 
-      <section className="mb-6">
-        <ContadoresAdmin
-          total={contadores.total}
-          pendientes={contadores.pendiente}
-          aprobadas={contadores.aprobada}
-          rechazadas={contadores.rechazada}
-          cuposMax={evento?.cuposMax ?? 0}
-        />
-      </section>
+      <div className="mb-8 grid grid-cols-3 gap-3">
+        {stats.map((s) => (
+          <div key={s.etiqueta} className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
+            <p className="text-3xl font-semibold tracking-tight text-fg">{s.valor}</p>
+            <p className="mt-1 text-sm text-muted">{s.etiqueta}</p>
+          </div>
+        ))}
+      </div>
 
-      <section className="mb-4">
-        <FiltrosEstado estadoActivo={estadoFiltro} contadores={contadores} />
-      </section>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Link href="/admin/rides" className="card group">
+          <h2 className="text-lg font-semibold text-fg">Rides</h2>
+          <p className="mt-1 text-sm text-muted">
+            Creá y editá los rides próximos y realizados, sus fotos, videos y las inscripciones.
+          </p>
+          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink">
+            Gestionar rides →
+          </span>
+        </Link>
 
-      <section>
-        <TablaSolicitudes solicitudes={solicitudesFiltradas} />
-      </section>
+        <Link href="/admin/site" className="card group">
+          <h2 className="text-lg font-semibold text-fg">Configuración del sitio</h2>
+          <p className="mt-1 text-sm text-muted">
+            Editá la marca, el texto y las fotos de &ldquo;Sobre nosotros&rdquo;, el WhatsApp y las redes sociales.
+          </p>
+          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink">
+            Editar sitio →
+          </span>
+        </Link>
+      </div>
     </main>
   );
 }

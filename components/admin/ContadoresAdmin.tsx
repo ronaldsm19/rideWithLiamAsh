@@ -29,11 +29,11 @@ export default function ContadoresAdmin({
       {tarjetas.map((t) => (
         <div
           key={t.etiqueta}
-          className="rounded-2xl border border-line bg-white/[0.03] p-4 transition-colors hover:border-white/15"
+          className="rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-colors hover:border-black/15"
         >
           <p className="text-3xl font-semibold tracking-tight text-fg">{t.valor}</p>
           <p className="mt-1 text-sm text-muted">{t.etiqueta}</p>
-          {t.nota && <p className="mt-1 text-xs font-medium text-red-300">{t.nota}</p>}
+          {t.nota && <p className="mt-1 text-xs font-medium text-red-600">{t.nota}</p>}
         </div>
       ))}
     </div>

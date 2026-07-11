@@ -25,19 +25,21 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const accion = parsed.data;
-  const evento = await prisma.evento.findFirst({ orderBy: { createdAt: "asc" } });
+  const ride = await prisma.ride.findUnique({ where: { id: solicitud.rideId } });
 
   if (accion.accion === "aprobar") {
-    if (!accion.confirmarSobrecupo && evento) {
-      const cuposAprobados = await prisma.solicitud.count({ where: { estado: "aprobada" } });
+    if (!accion.confirmarSobrecupo && ride?.cuposMax != null) {
+      const cuposAprobados = await prisma.solicitud.count({
+        where: { rideId: solicitud.rideId, estado: "aprobada" },
+      });
 
-      if (cuposAprobados >= evento.cuposMax) {
+      if (cuposAprobados >= ride.cuposMax) {
         return NextResponse.json(
           {
             error: "cupos_excedidos",
             message: "Ya se alcanzó el cupo máximo. Confirmá si querés aprobar de todas formas.",
             cuposAprobados,
-            cuposMax: evento.cuposMax,
+            cuposMax: ride.cuposMax,
           },
           { status: 409 }
         );
@@ -49,7 +51,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       data: { estado: "aprobada", motivoRechazo: null },
     });
 
-    if (evento) await enviarNotificacionEstado(actualizada, evento);
+    if (ride) await enviarNotificacionEstado(actualizada, ride);
 
     return NextResponse.json({ solicitud: actualizada });
   }
@@ -60,7 +62,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       data: { estado: "rechazada", motivoRechazo: accion.motivoRechazo },
     });
 
-    if (evento) await enviarNotificacionEstado(actualizada, evento);
+    if (ride) await enviarNotificacionEstado(actualizada, ride);
 
     return NextResponse.json({ solicitud: actualizada });
   }

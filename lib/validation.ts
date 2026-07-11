@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const solicitudSchema = z.object({
+  rideId: z.string().trim().min(1, "Falta el ride al que te querés inscribir"),
   nombreCompleto: z
     .string()
     .trim()
@@ -33,6 +34,7 @@ export const solicitudSchema = z.object({
   equipoCasco: z.boolean(),
   equipoGuantes: z.boolean(),
   equipoChaqueta: z.boolean(),
+  respuestas: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type SolicitudInput = z.infer<typeof solicitudSchema>;
@@ -40,8 +42,8 @@ export type SolicitudInput = z.infer<typeof solicitudSchema>;
 export const ESTADOS_SOLICITUD = ["pendiente", "aprobada", "rechazada"] as const;
 
 export const MOTIVOS_RECHAZO_PREDEFINIDOS = [
-  "No cumple con los requisitos mínimos para esta rodada.",
-  "Ya no hay cupos disponibles. ¡Gracias! Nos vemos en la siguiente rodada.",
+  "No cumple con los requisitos mínimos para este ride.",
+  "Ya no hay cupos disponibles. ¡Gracias! Nos vemos en el siguiente ride.",
 ] as const;
 
 export const accionSolicitudSchema = z.discriminatedUnion("accion", [
@@ -54,3 +56,130 @@ export const accionSolicitudSchema = z.discriminatedUnion("accion", [
 ]);
 
 export type AccionSolicitudInput = z.infer<typeof accionSolicitudSchema>;
+
+/* ============================================================
+   Rides y configuración del sitio (admin)
+   ============================================================ */
+
+export const ESTADOS_RIDE = ["proximo", "pasado"] as const;
+export const DIFICULTADES = ["facil", "moderada", "dificil"] as const;
+export const PLATAFORMAS_VIDEO = ["youtube", "tiktok"] as const;
+export const TIPOS_CAMPO = ["texto", "numero", "email", "telefono", "select", "checkbox"] as const;
+
+export const ETIQUETAS_TIPO_CAMPO: Record<(typeof TIPOS_CAMPO)[number], string> = {
+  texto: "Texto",
+  numero: "Número",
+  email: "Correo",
+  telefono: "Teléfono",
+  select: "Selección (opciones)",
+  checkbox: "Checkbox (sí/no)",
+};
+
+export const ETIQUETAS_DIFICULTAD: Record<(typeof DIFICULTADES)[number], string> = {
+  facil: "Fácil",
+  moderada: "Moderada",
+  dificil: "Difícil",
+};
+
+const urlOpcional = z.union([z.string().trim().url("URL inválida"), z.literal("")]).optional();
+
+export const videoSchema = z.object({
+  plataforma: z.enum(PLATAFORMAS_VIDEO),
+  url: z.string().trim().url("Pegá un link válido de YouTube o TikTok"),
+  titulo: z.string().trim().max(120).optional().or(z.literal("")),
+});
+
+export const paradaSchema = z.object({
+  nombre: z.string().trim().min(1, "La parada necesita un nombre"),
+  descripcion: z.string().trim().optional().or(z.literal("")),
+  lat: z.coerce.number(),
+  lng: z.coerce.number(),
+  fotos: z.array(z.string().trim().url()).default([]),
+  orden: z.coerce.number().int(),
+});
+
+export const campoFormularioSchema = z.object({
+  etiqueta: z.string().trim().min(1, "La etiqueta del campo es obligatoria"),
+  clave: z.string().trim().min(1, "La clave del campo es obligatoria"),
+  tipo: z.enum(TIPOS_CAMPO),
+  opciones: z.array(z.string().trim().min(1)).default([]),
+  requerido: z.boolean(),
+  ayuda: z.string().trim().optional().or(z.literal("")),
+  orden: z.coerce.number().int(),
+  activo: z.boolean(),
+});
+
+export const rideSchema = z
+  .object({
+    titulo: z.string().trim().min(1, "El título es obligatorio").max(120),
+    descripcion: z.string().trim().min(1, "La descripción es obligatoria"),
+    descripcionLarga: z.string().trim().optional().or(z.literal("")),
+    fecha: z.coerce.date(),
+    estado: z.enum(ESTADOS_RIDE),
+    publicado: z.boolean().default(true),
+    dificultad: z.enum(DIFICULTADES).optional(),
+    distanciaKm: z.coerce.number().positive("La distancia debe ser mayor a 0").optional(),
+    horaSalida: z.string().trim().optional().or(z.literal("")),
+    lugarSalidaNombre: z.string().trim().optional().or(z.literal("")),
+    lugarSalidaDireccion: z.string().trim().optional().or(z.literal("")),
+    salidaLat: z.coerce.number().optional(),
+    salidaLng: z.coerce.number().optional(),
+    destinoNombre: z.string().trim().optional().or(z.literal("")),
+    destinoDireccion: z.string().trim().optional().or(z.literal("")),
+    destinoLat: z.coerce.number().optional(),
+    destinoLng: z.coerce.number().optional(),
+    paradas: z.array(paradaSchema).default([]),
+    tomaInscripciones: z.boolean().default(false),
+    cuposMax: z.coerce.number().int().positive().optional(),
+    fotos: z.array(z.string().trim().url()).default([]),
+    videos: z.array(videoSchema).default([]),
+    campos: z.array(campoFormularioSchema).default([]),
+  })
+  .superRefine((data, ctx) => {
+    if (data.tomaInscripciones && (data.cuposMax == null || data.cuposMax < 1)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cuposMax"],
+        message: "Si el ride toma inscripciones, indicá el cupo máximo.",
+      });
+    }
+    const coords = [data.salidaLat, data.salidaLng, data.destinoLat, data.destinoLng];
+    const algunaCoord = coords.some((c) => c != null);
+    if (algunaCoord) {
+      if (coords.some((c) => c == null)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["salidaLat"],
+          message: "Para el mapa hacen falta las coordenadas de salida y destino.",
+        });
+      }
+      if (!data.lugarSalidaNombre) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["lugarSalidaNombre"], message: "Falta el nombre del punto de salida." });
+      }
+      if (!data.destinoNombre) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["destinoNombre"], message: "Falta el nombre del destino." });
+      }
+    }
+  });
+
+export type RideInput = z.infer<typeof rideSchema>;
+
+export const siteConfigSchema = z.object({
+  marca: z.string().trim().min(1, "La marca es obligatoria"),
+  heroTitulo: z.string().trim().optional().or(z.literal("")),
+  heroSubtitulo: z.string().trim().optional().or(z.literal("")),
+  heroFoto: urlOpcional,
+  aboutTitulo: z.string().trim().optional().or(z.literal("")),
+  aboutTexto: z.string().trim().min(1, "El texto de 'Sobre nosotros' es obligatorio"),
+  aboutFotos: z.array(z.string().trim().url()).default([]),
+  comunidadTexto: z.string().trim().optional().or(z.literal("")),
+  whatsappNumero: z.string().trim().optional().or(z.literal("")),
+  whatsappMensaje: z.string().trim().optional().or(z.literal("")),
+  instagramUrl: urlOpcional,
+  facebookUrl: urlOpcional,
+  tiktokUrl: urlOpcional,
+  youtubeUrl: urlOpcional,
+  wikilocUrl: urlOpcional,
+});
+
+export type SiteConfigInput = z.infer<typeof siteConfigSchema>;

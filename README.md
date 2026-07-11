@@ -1,23 +1,30 @@
-# 🏍️ Rodada en Moto
+# 🏍️ Ride with Liam and Ash
 
-Sitio para organizar una rodada en moto de cupo limitado:
+Sitio de comunidad para una pareja motera: rides próximos con inscripción, rides realizados
+con fotos y videos, sección "Sobre nosotros" y contacto por WhatsApp. Todo el contenido es
+editable desde un panel de administración, sin tocar código.
 
-- **Página pública (`/`)**: invitación con info del evento, ruta en mapa (calculada por calles vía OSRM), galería de fotos, indicador de cupos y formulario de inscripción.
-- **Panel de administración (`/admin`)**: protegido por contraseña, permite revisar las solicitudes, aprobarlas o rechazarlas (con motivo), revertir decisiones y ver contadores en tiempo real.
+- **Página pública (`/`)**: hero, "Sobre nosotros" con carrusel, próximos rides, rides
+  realizados (fotos + videos de YouTube/TikTok), CTA de comunidad por WhatsApp y footer con
+  redes sociales + Wikiloc.
+- **Detalle de ride (`/rides/[id]`)**: info del ride, mapa de la ruta (calles reales vía OSRM),
+  galería, y formulario de inscripción con cupos.
+- **Panel de administración (`/admin`)**: protegido por contraseña. CRUD de rides, edición del
+  contenido del sitio, y gestión de inscripciones (aprobar/rechazar/revertir) por ride.
 
 ## Stack
 
-- [Next.js 16](https://nextjs.org/) (App Router) + TypeScript + Tailwind CSS v4
+- [Next.js 16](https://nextjs.org/) (App Router) + TypeScript + Tailwind CSS v4 (tema claro)
 - [Prisma](https://www.prisma.io/) + MongoDB
-- [react-leaflet](https://react-leaflet.js.org/) + [OSRM](https://project-osrm.org/) para la ruta sobre calles reales
-- [Zod](https://zod.dev/) para validación de formularios
+- [react-leaflet](https://react-leaflet.js.org/) + [OSRM](https://project-osrm.org/) para la ruta
+- [Zod](https://zod.dev/) para validación (cliente + servidor)
 - [jose](https://github.com/panva/jose) para la sesión de admin (JWT en cookie firmada)
-- [Nodemailer](https://nodemailer.com/) para las notificaciones por correo (opcional)
+- [Nodemailer](https://nodemailer.com/) para notificaciones por correo (opcional)
 
 ## Requisitos previos
 
 - Node.js 20+
-- Una base de datos MongoDB (local con Docker o un cluster de [MongoDB Atlas](https://www.mongodb.com/atlas))
+- MongoDB (local con Docker o un cluster de [MongoDB Atlas](https://www.mongodb.com/atlas))
 
 ## 1. Variables de entorno
 
@@ -31,25 +38,25 @@ cp .env.example .env
 | --- | --- |
 | `DATABASE_URL` | Connection string de MongoDB (ver sección 2) |
 | `ADMIN_PASSWORD` | Contraseña única para entrar a `/admin`. **Cambiala antes de desplegar.** |
-| `SESSION_SECRET` | Secreto para firmar la cookie de sesión del admin. Generá uno con `openssl rand -base64 32` |
-| `NEXT_PUBLIC_OSRM_URL` | Servidor OSRM público (no requiere API key). Dejá el valor por defecto salvo que tengas tu propio servidor |
-| `EMAIL_ENABLED` | `"true"` para enviar un correo al solicitante cuando se aprueba/rechaza su solicitud. Por defecto `"false"` (la app funciona igual sin esto) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Credenciales SMTP. Solo se usan si `EMAIL_ENABLED="true"` |
+| `SESSION_SECRET` | Secreto para firmar la cookie de sesión. Generá uno con `openssl rand -base64 32` |
+| `NEXT_PUBLIC_OSRM_URL` | Servidor OSRM público (sin API key). Dejá el valor por defecto salvo que tengas el tuyo |
+| `EMAIL_ENABLED` | `"true"` para enviar correo al aprobar/rechazar una inscripción. Por defecto `"false"` |
+| `SMTP_*` | Credenciales SMTP. Solo se usan si `EMAIL_ENABLED="true"` |
 
-> ⚠️ `.env` nunca se commitea (está en `.gitignore`). Todos los valores sensibles van ahí, no en el código.
+> ⚠️ `.env` nunca se commitea (está en `.gitignore`). Los valores sensibles van ahí, no en el código.
 
 ## 2. Base de datos
 
-Prisma con MongoDB requiere que el servidor corra como **replica set** (aunque sea de un solo nodo).
+Prisma con MongoDB requiere que el servidor corra como **replica set** (aunque sea de un nodo).
 
-### Opción A: MongoDB local con Docker (recomendado para desarrollo)
+### Opción A: MongoDB local con Docker (desarrollo)
 
 ```bash
 docker run -d --name ridemoto-mongo -p 27017:27017 mongo:7 --replSet rs0
 docker exec -it ridemoto-mongo mongosh --eval "rs.initiate()"
 ```
 
-Y en `.env`:
+En `.env`:
 
 ```
 DATABASE_URL="mongodb://localhost:27017/rodada?replicaSet=rs0"
@@ -57,53 +64,73 @@ DATABASE_URL="mongodb://localhost:27017/rodada?replicaSet=rs0"
 
 ### Opción B: MongoDB Atlas (producción / sin Docker)
 
-1. Creá una cuenta y un cluster gratuito (M0) en [MongoDB Atlas](https://www.mongodb.com/atlas).
+1. Creá un cluster gratuito (M0) en [MongoDB Atlas](https://www.mongodb.com/atlas).
 2. En **Database Access**, creá un usuario con contraseña.
-3. En **Network Access**, agregá tu IP (o `0.0.0.0/0` para permitir acceso desde cualquier lado, p. ej. Vercel).
-4. En **Database → Connect**, copiá el connection string `mongodb+srv://...` y pegalo en `DATABASE_URL` (incluyendo el nombre de la base, p. ej. `/rodada`).
+3. En **Network Access**, agregá tu IP (o `0.0.0.0/0` para permitir Vercel).
+4. En **Connect**, copiá el string `mongodb+srv://...` y pegalo en `DATABASE_URL` (incluí el nombre de la base).
 
 ## 3. Instalación y desarrollo
 
 ```bash
 npm install
-npm run db:push    # crea las colecciones según prisma/schema.prisma
-npm run db:seed    # carga el evento de ejemplo (Rodada Valle de Orosi)
+npm run db:push    # sincroniza las colecciones según prisma/schema.prisma
+npm run db:seed    # carga contenido de ejemplo (SiteConfig + 3 rides)
 npm run dev
 ```
 
-Abrí [http://localhost:3000](http://localhost:3000) para la página pública.
+Abrí [http://localhost:3000](http://localhost:3000). El seed crea la config del sitio y tres
+rides de ejemplo (2 próximos con ruta/cupos y 1 realizado con fotos + videos). Todo eso se puede
+editar después desde `/admin` — no hace falta volver a tocar el seed.
 
-El seed crea **un evento** (nombre, ruta, paradas, fotos, cupos). Para tu rodada, editá los datos en [prisma/seed.ts](prisma/seed.ts) — incluyendo coordenadas, fotos y paradas — y volvé a correr `npm run db:seed` (esto reemplaza el evento existente).
+## 4. Modelo de datos
 
-## 4. Panel de administración
+- **`Ride`**: un ride, `estado` `proximo` (recibe inscripciones) o `pasado` (galería de fotos/videos).
+  Incluye ruta opcional (salida/destino/paradas), `fotos[]`, `videos[]` (YouTube/TikTok), dificultad,
+  distancia, y `tomaInscripciones`/`cuposMax`.
+- **`Solicitud`**: una inscripción, ligada a un ride por `rideId`. Los cupos y el control de
+  duplicados son **por ride**.
+- **`SiteConfig`** (registro único): marca, hero, textos y fotos de "Sobre nosotros", número de
+  WhatsApp y URLs de redes sociales + Wikiloc.
 
-1. Entrá a `/admin` — te va a redirigir a `/admin/login`.
-2. Ingresá la contraseña definida en `ADMIN_PASSWORD`.
-3. Desde ahí podés:
-   - Ver contadores (total, pendientes, aprobadas, rechazadas, cupos restantes).
-   - Filtrar solicitudes por estado.
-   - **Aprobar** una solicitud (si ya no hay cupos, te avisa y pedís confirmación para aprobar igual).
-   - **Rechazar** una solicitud con un motivo obligatorio (hay botones con motivos predefinidos, pero el texto es libre).
-   - **Revertir a pendiente** una solicitud ya aprobada o rechazada.
+## 5. Panel de administración
 
-La sesión dura 12 horas y se valida en el servidor (`middleware.ts`), no solo se oculta en el cliente.
+Entrá a `/admin` (te pide la contraseña de `ADMIN_PASSWORD`). Desde ahí:
 
-## 5. Fotos
+- **Rides** (`/admin/rides`): crear, editar y eliminar rides. Cada ride tiene sus fotos, videos
+  (pegás el link de YouTube o TikTok), paradas y ruta. Cambiar el estado `proximo`↔`pasado` lo mueve
+  entre "Próximos" y "Realizados" en el sitio.
+- **Inscripciones**: dentro de cada ride que recibe inscripciones, se aprueban/rechazan/revierten
+  las solicitudes. Al aprobar sobre el cupo máximo, pide confirmación.
+- **Configuración del sitio** (`/admin/site`): marca, "Sobre nosotros" (texto + fotos del carrusel),
+  WhatsApp y redes sociales. La marca se refleja en el nav, el footer y el título de la página.
 
-Las fotos (del evento y de las paradas) son URLs simples (`fotosSalida`, `paradas[].fotos` en el seed). Podés usar imágenes alojadas en [Supabase Storage](https://supabase.com/storage) (o cualquier hosting público) — solo pegá la URL pública en el seed.
+La sesión dura 12 horas y se valida en el servidor (`middleware.ts`), no solo en el cliente.
 
-## 6. Notificaciones por correo (opcional)
+## 6. Fotos y videos
 
-Si configurás `EMAIL_ENABLED="true"` y los datos `SMTP_*`, al aprobar o rechazar una solicitud se le envía un correo al solicitante (con el motivo, si fue rechazada). Si `EMAIL_ENABLED` no está en `"true"`, este paso simplemente no ocurre — el resto de la app funciona igual.
+- **Fotos**: son URLs públicas (podés usar [Supabase Storage](https://supabase.com/storage) o
+  cualquier hosting). Se cargan en el admin.
+- **Videos**: pegás el link de **YouTube o TikTok** en cada ride; el sitio los muestra embebidos.
+  Nota: los embeds de TikTok a veces piden que el visitante esté logueado — conviene probarlos en un
+  navegador real.
 
-## 7. Deploy en Vercel
+## 7. Notificaciones por correo (opcional)
 
-1. Subí el repo a GitHub/GitLab/Bitbucket e importalo en [Vercel](https://vercel.com/new).
-2. Configurá las **Environment Variables** del proyecto en Vercel con los mismos valores de tu `.env` (usando un cluster de **MongoDB Atlas** como `DATABASE_URL`, no el de Docker local).
-3. Vercel corre `npm run build` automáticamente. Si es la primera vez, corré `npm run db:push` y `npm run db:seed` apuntando a Atlas (desde tu máquina, con `DATABASE_URL` de Atlas en `.env`) antes de desplegar.
+Con `EMAIL_ENABLED="true"` y los datos `SMTP_*`, al aprobar/rechazar una inscripción se le envía un
+correo al solicitante. Si no está activo, el resto de la app funciona igual.
+
+## 8. Deploy en Vercel
+
+1. Subí el repo a GitHub e importalo en [Vercel](https://vercel.com/new).
+2. Configurá las **Environment Variables** con los valores de tu `.env` (usando **MongoDB Atlas**
+   como `DATABASE_URL`).
+3. La primera vez, corré `npm run db:push` y `npm run db:seed` apuntando a Atlas (desde tu máquina,
+   con el `DATABASE_URL` de Atlas en `.env`).
 4. Deploy.
 
 ## Notas
 
-- Hay un solo evento configurable (no soporta múltiples rodadas simultáneas).
-- Una solicitud se considera duplicada si coincide correo + marca + modelo de moto y ya existe una con estado `pendiente` o `aprobada`.
+- Sitio con **múltiples rides** (próximos y realizados). El contenido vive en la base y se edita
+  desde el admin.
+- Una inscripción se considera duplicada si coincide correo + marca + modelo **para el mismo ride**
+  y ya existe una con estado `pendiente` o `aprobada`.

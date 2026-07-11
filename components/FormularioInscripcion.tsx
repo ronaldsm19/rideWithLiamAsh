@@ -1,7 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { TipoCampo } from "@prisma/client";
 import { solicitudSchema } from "@/lib/validation";
+
+export type CampoPublico = {
+  etiqueta: string;
+  clave: string;
+  tipo: TipoCampo;
+  opciones: string[];
+  requerido: boolean;
+  ayuda: string | null;
+};
 
 type FormState = {
   nombreCompleto: string;
@@ -31,9 +41,17 @@ const ESTADO_INICIAL: FormState = {
 
 type EnvioEstado = "idle" | "enviando" | "ok" | "duplicado" | "error";
 
-export default function FormularioInscripcion() {
+export default function FormularioInscripcion({
+  rideId,
+  campos = [],
+}: {
+  rideId: string;
+  campos?: CampoPublico[];
+}) {
   const [form, setForm] = useState<FormState>(ESTADO_INICIAL);
   const [errores, setErrores] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [respuestas, setRespuestas] = useState<Record<string, string | boolean>>({});
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({});
   const [estado, setEstado] = useState<EnvioEstado>("idle");
   const [mensaje, setMensaje] = useState<string | null>(null);
 
@@ -44,7 +62,23 @@ export default function FormularioInscripcion() {
   async function manejarEnvio(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    // Campos personalizados: validar requeridos y armar respuestas.
+    const erroresC: Record<string, string> = {};
+    const respuestasLimpias: Record<string, string | boolean> = {};
+    for (const campo of campos) {
+      const val = respuestas[campo.clave];
+      if (campo.tipo === "checkbox") {
+        respuestasLimpias[campo.clave] = Boolean(val);
+        if (campo.requerido && !val) erroresC[campo.clave] = "Marcá esta casilla para continuar.";
+      } else {
+        const texto = typeof val === "string" ? val.trim() : "";
+        if (campo.requerido && !texto) erroresC[campo.clave] = "Este campo es obligatorio.";
+        if (texto) respuestasLimpias[campo.clave] = texto;
+      }
+    }
+
     const payload = {
+      rideId,
       nombreCompleto: form.nombreCompleto,
       correo: form.correo,
       marcaMoto: form.marcaMoto,
@@ -55,22 +89,29 @@ export default function FormularioInscripcion() {
       equipoCasco: form.equipoCasco,
       equipoGuantes: form.equipoGuantes,
       equipoChaqueta: form.equipoChaqueta,
+      respuestas: Object.keys(respuestasLimpias).length ? respuestasLimpias : undefined,
     };
 
     const parsed = solicitudSchema.safeParse(payload);
-    if (!parsed.success) {
+    const hayErroresCampos = Object.keys(erroresC).length > 0;
+
+    if (!parsed.success || hayErroresCampos) {
       const nuevosErrores: Partial<Record<keyof FormState, string>> = {};
-      for (const issue of parsed.error.issues) {
-        const campo = issue.path[0] as keyof FormState;
-        if (!nuevosErrores[campo]) nuevosErrores[campo] = issue.message;
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          const campo = issue.path[0] as keyof FormState;
+          if (!nuevosErrores[campo]) nuevosErrores[campo] = issue.message;
+        }
       }
       setErrores(nuevosErrores);
+      setErroresCampos(erroresC);
       setEstado("idle");
       setMensaje(null);
       return;
     }
 
     setErrores({});
+    setErroresCampos({});
     setEstado("enviando");
     setMensaje(null);
 
@@ -85,6 +126,7 @@ export default function FormularioInscripcion() {
         setEstado("ok");
         setMensaje("Tu solicitud fue enviada, te avisaremos pronto.");
         setForm(ESTADO_INICIAL);
+        setRespuestas({});
         return;
       }
 
@@ -228,12 +270,29 @@ export default function FormularioInscripcion() {
         </div>
       </fieldset>
 
+      {campos.length > 0 && (
+        <fieldset className="space-y-4">
+          <legend className="mb-1 text-sm font-medium text-fg">Información adicional</legend>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {campos.map((campo) => (
+              <CampoPersonalizado
+                key={campo.clave}
+                campo={campo}
+                valor={respuestas[campo.clave]}
+                error={erroresCampos[campo.clave]}
+                onChange={(v) => setRespuestas((p) => ({ ...p, [campo.clave]: v }))}
+              />
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       {mensaje && (estado === "duplicado" || estado === "error") && (
         <p
           className={`flex items-start gap-2.5 rounded-xl border p-4 text-sm ${
             estado === "duplicado"
-              ? "border-amber-400/30 bg-amber-400/10 text-amber-200"
-              : "border-red-400/30 bg-red-400/10 text-red-200"
+              ? "border-amber-300 bg-amber-50 text-amber-800"
+              : "border-red-300 bg-red-50 text-red-700"
           }`}
         >
           <span aria-hidden className="mt-px">
@@ -261,6 +320,59 @@ export default function FormularioInscripcion() {
   );
 }
 
+function CampoPersonalizado({
+  campo,
+  valor,
+  error,
+  onChange,
+}: {
+  campo: CampoPublico;
+  valor: string | boolean | undefined;
+  error?: string;
+  onChange: (v: string | boolean) => void;
+}) {
+  if (campo.tipo === "checkbox") {
+    return (
+      <label className="flex cursor-pointer items-start gap-3 sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={Boolean(valor)}
+          onChange={(e) => onChange(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-accent"
+        />
+        <span className="text-sm text-muted">
+          {campo.etiqueta}
+          {campo.requerido && " *"}
+          {campo.ayuda && <span className="block text-xs text-faint">{campo.ayuda}</span>}
+          {error && <span className="block text-sm text-red-600">{error}</span>}
+        </span>
+      </label>
+    );
+  }
+
+  const tipoInput =
+    campo.tipo === "numero" ? "number" : campo.tipo === "email" ? "email" : campo.tipo === "telefono" ? "tel" : "text";
+  const texto = typeof valor === "string" ? valor : "";
+
+  return (
+    <Campo label={campo.requerido ? `${campo.etiqueta} *` : campo.etiqueta} error={error}>
+      {campo.tipo === "select" ? (
+        <select value={texto} onChange={(e) => onChange(e.target.value)} className="field">
+          <option value="">— Elegí una opción —</option>
+          {campo.opciones.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input type={tipoInput} value={texto} onChange={(e) => onChange(e.target.value)} className="field" />
+      )}
+      {campo.ayuda && <span className="mt-1 block text-xs text-faint">{campo.ayuda}</span>}
+    </Campo>
+  );
+}
+
 function Campo({
   label,
   error,
@@ -275,7 +387,7 @@ function Campo({
       <span className="mb-2 block text-sm font-medium text-muted">{label}</span>
       {children}
       {error && (
-        <span className="mt-1.5 block text-sm text-red-300">{error}</span>
+        <span className="mt-1.5 block text-sm text-red-600">{error}</span>
       )}
     </label>
   );
@@ -291,14 +403,14 @@ function Checkbox({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="group flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-white/[0.03] px-4 py-3 transition-colors hover:border-white/15 has-[:checked]:border-accent/50 has-[:checked]:bg-accent/[0.08] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
+    <label className="group flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-black/[0.02] px-4 py-3 transition-colors hover:border-black/20 has-[:checked]:border-accent/50 has-[:checked]:bg-accent/[0.08] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className="sr-only"
       />
-      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-line bg-white/5 transition-colors group-has-[:checked]:border-accent group-has-[:checked]:bg-accent">
+      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md border border-line bg-black/5 transition-colors group-has-[:checked]:border-accent group-has-[:checked]:bg-accent">
         <svg
           width="13"
           height="13"

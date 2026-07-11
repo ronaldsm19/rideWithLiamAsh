@@ -2,10 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE, verificarTokenSesion } from "@/lib/session";
 
 function esApiAdminProtegida(pathname: string) {
-  return /^\/api\/solicitudes\/[^/]+$/.test(pathname);
+  return (
+    // El POST público a /api/solicitudes queda abierto; solo se protege /api/solicitudes/{id}.
+    /^\/api\/solicitudes\/[^/]+$/.test(pathname) ||
+    /^\/api\/rides(\/[^/]+)?$/.test(pathname) ||
+    /^\/api\/site-config(\/[^/]+)?$/.test(pathname) ||
+    /^\/api\/upload$/.test(pathname)
+  );
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const esLogin = pathname === "/admin/login";
@@ -32,5 +38,11 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/solicitudes/:path*"],
+  matcher: [
+    "/admin/:path*",
+    "/api/solicitudes/:path*",
+    "/api/rides/:path*",
+    "/api/site-config/:path*",
+    "/api/upload",
+  ],
 };

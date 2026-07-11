@@ -75,7 +75,7 @@ export default function MapaRuta({ salida, destino, paradas }: MapaRutaProps) {
       <MapContainer bounds={bounds} boundsOptions={{ padding: [40, 40] }} className="h-full w-full">
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
         />
         {/* Soft glow underlay for the route */}
         <Polyline positions={ruta} color="#ff7a3d" weight={11} opacity={0.18} />
