@@ -69,8 +69,8 @@ export function InfoCard({
       <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent ring-1 ring-accent/15">
         {icon}
       </div>
-      <p className="mt-4 text-xs font-medium uppercase tracking-wider text-faint">{label}</p>
-      <p className="mt-1 text-lg font-semibold text-fg">{children}</p>
+      <p className="mono-label mt-4">{label}</p>
+      <p className="mt-1 text-lg font-bold text-fg">{children}</p>
       {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
     </div>
   );
@@ -91,10 +91,10 @@ export function RouteStep({
 }) {
   const badgeClass =
     tone === "start"
-      ? "bg-emerald-500 text-white"
+      ? "bg-ink text-white"
       : tone === "end"
         ? "bg-gradient-to-br from-accent to-accent-2 text-white"
-        : "bg-black/5 text-fg ring-1 ring-line";
+        : "bg-surface text-fg ring-2 ring-accent";
 
   return (
     <li className="relative flex flex-1 items-start gap-3 pb-6 sm:flex-col sm:pb-0">

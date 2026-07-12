@@ -47,7 +47,10 @@ export default function SeccionRides({
   return (
     <Section id={id} eyebrow={eyebrow} title={title} description={description}>
       {rides.length === 0 ? (
-        <p className="text-muted">{vacio}</p>
+        <div className="rounded-3xl border border-dashed border-black/15 bg-black/[0.015] px-6 py-14 text-center">
+          <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-accent/[0.08] text-2xl">🏍️</div>
+          <p className="mx-auto max-w-sm text-base font-medium text-muted">{vacio}</p>
+        </div>
       ) : (
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

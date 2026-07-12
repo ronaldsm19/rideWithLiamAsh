@@ -23,21 +23,27 @@ export default function ComunidadCTA({
   return (
     <section id="comunidad" className="mx-auto w-full max-w-6xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24">
       <Reveal>
-        <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-accent/10 via-surface to-accent-2/10 p-8 text-center sm:p-14">
-          <div className="aurora" aria-hidden />
+        <div className="card-dark p-8 text-center sm:p-16">
+          {/* Glow rojo */}
+          <div
+            className="pointer-events-none absolute -top-24 left-1/3 h-96 w-96 rounded-full"
+            aria-hidden
+            style={{ background: "radial-gradient(circle, rgba(225,29,42,0.4), transparent 68%)", filter: "blur(30px)" }}
+          />
           <div className="relative mx-auto max-w-2xl">
-            <span className="eyebrow justify-center">Comunidad</span>
-            <h2 className="section-title mt-4">Rodá con nosotros</h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-muted">{texto}</p>
+            <span className="eyebrow justify-center !text-accent-soft">La comunidad</span>
+            <h2 className="display mt-4 text-[clamp(2rem,5vw,3.25rem)] text-white">Rodá con nosotros</h2>
+            <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/75">{texto}</p>
             {whatsappLink && (
               <a
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary mt-8"
+                className="mt-8 inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-4 text-base font-bold text-white shadow-[0_14px_36px_-12px_rgba(37,211,102,0.6)] transition-transform hover:-translate-y-0.5"
+                style={{ background: "#25D366" }}
               >
                 <IconWhatsapp />
-                Escribinos por WhatsApp
+                Unirme al WhatsApp
               </a>
             )}
           </div>

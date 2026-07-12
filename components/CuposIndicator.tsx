@@ -23,8 +23,8 @@ export default function CuposIndicator({ cuposMax, cuposAprobados }: CuposIndica
     <div className="glass relative overflow-hidden rounded-3xl p-6 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-faint">Cupos confirmados</p>
-          <p className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">
+          <p className="mono-label">Cupos confirmados</p>
+          <p className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
             <span className="text-gradient">{cuposAprobados}</span>
             <span className="text-faint"> / {cuposMax}</span>
           </p>

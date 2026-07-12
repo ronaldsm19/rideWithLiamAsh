@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { siteConfigSchema } from "@/lib/validation";
 import SubidorImagenes from "@/components/admin/SubidorImagenes";
+import { Campo, SeccionColapsable, BarraGuardar } from "@/components/admin/ui";
 
 export type SiteConfigFormData = {
   marca: string;
@@ -90,81 +91,78 @@ export default function FormularioSiteConfig({ config }: { config: SiteConfigFor
   }
 
   return (
-    <form onSubmit={manejarEnvio} className="space-y-8">
+    <form onSubmit={manejarEnvio} className="space-y-4">
       {error && (
         <p className="whitespace-pre-line rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </p>
       )}
-      {estado === "ok" && (
-        <p className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-700">
-          Cambios guardados ✓
-        </p>
-      )}
 
-      <fieldset className="space-y-5">
-        <Titulo>Marca y portada</Titulo>
-        <Campo label="Nombre de la marca">
-          <input className="field" value={form.marca} onChange={(e) => set("marca", e.target.value)} />
-        </Campo>
-        <div>
-          <p className="mb-1 text-sm font-medium text-muted">Logo de la marca</p>
-          <p className="mb-2 text-xs text-faint">
-            Se usa en el menú, el pie de página y como ícono de la pestaña. Si lo dejás vacío, se
-            muestra el logo por defecto. Ideal: PNG con fondo transparente.
-          </p>
-          <SubidorImagenes
-            urls={form.logoUrl ? [form.logoUrl] : []}
-            onChange={(a) => set("logoUrl", a[0] ?? "")}
-            carpeta="sitio"
-            max={1}
-          />
-        </div>
-        <Campo label="Título del hero">
-          <input className="field" value={form.heroTitulo} onChange={(e) => set("heroTitulo", e.target.value)} />
-        </Campo>
-        <Campo label="Subtítulo del hero">
-          <textarea className="field resize-none" rows={2} value={form.heroSubtitulo} onChange={(e) => set("heroSubtitulo", e.target.value)} />
-        </Campo>
-        <div>
-          <p className="mb-2 text-sm font-medium text-muted">Foto del hero</p>
-          <SubidorImagenes
-            urls={form.heroFoto ? [form.heroFoto] : []}
-            onChange={(a) => set("heroFoto", a[0] ?? "")}
-            carpeta="sitio"
-            max={1}
-          />
-        </div>
-      </fieldset>
-
-      <fieldset className="space-y-5">
-        <Titulo>Sobre nosotros</Titulo>
-        <Campo label="Título">
-          <input className="field" value={form.aboutTitulo} onChange={(e) => set("aboutTitulo", e.target.value)} />
-        </Campo>
-        <Campo label="Texto (usá saltos de línea para separar párrafos)">
-          <textarea className="field resize-none" rows={6} value={form.aboutTexto} onChange={(e) => set("aboutTexto", e.target.value)} />
-        </Campo>
-        <SubidorImagenes label="Fotos del carrusel" urls={form.aboutFotos} onChange={(v) => set("aboutFotos", v)} carpeta="sitio" />
-      </fieldset>
-
-      <fieldset className="space-y-5">
-        <Titulo>Comunidad / WhatsApp</Titulo>
-        <Campo label="Texto de la sección comunidad">
-          <textarea className="field resize-none" rows={2} value={form.comunidadTexto} onChange={(e) => set("comunidadTexto", e.target.value)} />
-        </Campo>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Campo label="Número de WhatsApp (solo dígitos, con código país)">
-            <input className="field" placeholder="50688887777" value={form.whatsappNumero} onChange={(e) => set("whatsappNumero", e.target.value)} />
+      <SeccionColapsable numero={1} titulo="Marca y portada">
+        <div className="space-y-5">
+          <Campo label="Nombre de la marca">
+            <input className="field" value={form.marca} onChange={(e) => set("marca", e.target.value)} />
           </Campo>
-          <Campo label="Mensaje prellenado">
-            <input className="field" value={form.whatsappMensaje} onChange={(e) => set("whatsappMensaje", e.target.value)} />
+          <div>
+            <p className="mb-1 text-sm font-medium text-muted">Logo de la marca</p>
+            <p className="mb-2 text-xs text-faint">
+              Se usa en el menú, el pie de página y como ícono de la pestaña. Si lo dejás vacío, se
+              muestra el logo por defecto. Ideal: PNG con fondo transparente.
+            </p>
+            <SubidorImagenes
+              urls={form.logoUrl ? [form.logoUrl] : []}
+              onChange={(a) => set("logoUrl", a[0] ?? "")}
+              carpeta="sitio"
+              max={1}
+            />
+          </div>
+          <Campo label="Título del hero">
+            <input className="field" value={form.heroTitulo} onChange={(e) => set("heroTitulo", e.target.value)} />
           </Campo>
+          <Campo label="Subtítulo del hero">
+            <textarea className="field resize-none" rows={2} value={form.heroSubtitulo} onChange={(e) => set("heroSubtitulo", e.target.value)} />
+          </Campo>
+          <div>
+            <p className="mb-2 text-sm font-medium text-muted">Foto del hero</p>
+            <SubidorImagenes
+              urls={form.heroFoto ? [form.heroFoto] : []}
+              onChange={(a) => set("heroFoto", a[0] ?? "")}
+              carpeta="sitio"
+              max={1}
+            />
+          </div>
         </div>
-      </fieldset>
+      </SeccionColapsable>
 
-      <fieldset className="space-y-5">
-        <Titulo>Redes sociales</Titulo>
+      <SeccionColapsable numero={2} titulo="Sobre nosotros">
+        <div className="space-y-5">
+          <Campo label="Título">
+            <input className="field" value={form.aboutTitulo} onChange={(e) => set("aboutTitulo", e.target.value)} />
+          </Campo>
+          <Campo label="Texto (usá saltos de línea para separar párrafos)">
+            <textarea className="field resize-none" rows={6} value={form.aboutTexto} onChange={(e) => set("aboutTexto", e.target.value)} />
+          </Campo>
+          <SubidorImagenes label="Fotos del carrusel" urls={form.aboutFotos} onChange={(v) => set("aboutFotos", v)} carpeta="sitio" />
+        </div>
+      </SeccionColapsable>
+
+      <SeccionColapsable numero={3} titulo="Comunidad / WhatsApp">
+        <div className="space-y-5">
+          <Campo label="Texto de la sección comunidad">
+            <textarea className="field resize-none" rows={2} value={form.comunidadTexto} onChange={(e) => set("comunidadTexto", e.target.value)} />
+          </Campo>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Campo label="Número de WhatsApp (solo dígitos, con código país)">
+              <input className="field" placeholder="50688887777" value={form.whatsappNumero} onChange={(e) => set("whatsappNumero", e.target.value)} />
+            </Campo>
+            <Campo label="Mensaje prellenado">
+              <input className="field" value={form.whatsappMensaje} onChange={(e) => set("whatsappMensaje", e.target.value)} />
+            </Campo>
+          </div>
+        </div>
+      </SeccionColapsable>
+
+      <SeccionColapsable numero={4} titulo="Redes sociales">
         <div className="grid gap-5 sm:grid-cols-2">
           <Campo label="Instagram (URL)">
             <input className="field" value={form.instagramUrl} onChange={(e) => set("instagramUrl", e.target.value)} />
@@ -182,24 +180,14 @@ export default function FormularioSiteConfig({ config }: { config: SiteConfigFor
             <input className="field" value={form.wikilocUrl} onChange={(e) => set("wikilocUrl", e.target.value)} />
           </Campo>
         </div>
-      </fieldset>
+      </SeccionColapsable>
 
-      <button type="submit" disabled={estado === "enviando"} className="btn btn-primary">
-        {estado === "enviando" ? "Guardando…" : "Guardar cambios"}
-      </button>
+      <BarraGuardar>
+        <button type="submit" disabled={estado === "enviando"} className="btn btn-primary">
+          {estado === "enviando" ? "Guardando…" : "Guardar cambios"}
+        </button>
+        {estado === "ok" && <span className="text-sm font-semibold text-emerald-600">Guardado ✓</span>}
+      </BarraGuardar>
     </form>
-  );
-}
-
-function Titulo({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-lg font-semibold text-fg">{children}</h2>;
-}
-
-function Campo({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-medium text-muted">{label}</span>
-      {children}
-    </label>
   );
 }

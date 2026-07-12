@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function BotonCerrarSesion() {
+export default function BotonCerrarSesion({
+  className = "btn-secondary btn-sm",
+}: {
+  className?: string;
+}) {
   const router = useRouter();
   const [enviando, setEnviando] = useState(false);
 
@@ -15,7 +19,7 @@ export default function BotonCerrarSesion() {
   }
 
   return (
-    <button onClick={cerrarSesion} disabled={enviando} className="btn-secondary btn-sm">
+    <button onClick={cerrarSesion} disabled={enviando} className={className}>
       {enviando ? "Saliendo…" : "Cerrar sesión"}
     </button>
   );

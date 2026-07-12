@@ -21,7 +21,7 @@ export default async function AdminLoginPage() {
       <div className="aurora" aria-hidden />
       <div className="glass relative w-full max-w-sm rounded-3xl p-8">
         <span className="eyebrow">Acceso · Organizador</span>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight">Panel de administración</h1>
+        <h1 className="display mt-4 text-3xl">Panel de administración</h1>
         <p className="mb-6 mt-2 text-sm text-muted">
           Ingresá la contraseña para gestionar las solicitudes.
         </p>

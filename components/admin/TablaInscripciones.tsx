@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { EstadoPago } from "@prisma/client";
-import { ETIQUETAS_PAGO } from "@/lib/validation";
 import { montoRestante, formatearColones, montoSugeridoDeRespuestas } from "@/lib/pago";
+import { EstadoBadge, PagoBadge, Avatar } from "@/components/admin/ui";
 import ModalRechazo from "./ModalRechazo";
 import ModalConfirmacion from "./ModalConfirmacion";
 import ModalRegistrarPago, { type PagoPayload } from "./ModalRegistrarPago";
@@ -30,23 +30,6 @@ export type InscripcionFila = {
   notasPago: string | null;
   respuestas?: unknown;
   createdAt: Date;
-};
-
-const ESTILOS_ESTADO: Record<InscripcionFila["estado"], string> = {
-  pendiente: "bg-amber-100 text-amber-700 ring-1 ring-amber-400/30",
-  aprobada: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-400/30",
-  rechazada: "bg-red-100 text-red-700 ring-1 ring-red-400/30",
-};
-const ETIQUETAS_ESTADO: Record<InscripcionFila["estado"], string> = {
-  pendiente: "Pendiente",
-  aprobada: "Aprobada",
-  rechazada: "Rechazada",
-};
-const ESTILOS_PAGO: Record<EstadoPago, string> = {
-  sin_pagar: "bg-black/[0.06] text-muted ring-1 ring-black/10",
-  aparto: "bg-sky-100 text-sky-700 ring-1 ring-sky-400/30",
-  parcial: "bg-amber-100 text-amber-700 ring-1 ring-amber-400/30",
-  pagado: "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-400/30",
 };
 
 function esElegible(s: InscripcionFila) {
@@ -253,6 +236,58 @@ export default function TablaInscripciones({
 
   const seleccionados = elegibles.filter((s) => seleccion.has(s.id)).length;
 
+  // Montos de pago (compartido entre tabla y tarjetas).
+  const pagoMontos = (s: InscripcionFila): ReactNode => {
+    const restante = montoRestante(s.montoTotal, s.montoPagado);
+    return (
+      <>
+        <p className="text-faint">
+          {s.montoTotal != null
+            ? `${formatearColones(s.montoPagado)} / ${formatearColones(s.montoTotal)}`
+            : s.montoPagado > 0
+              ? `${formatearColones(s.montoPagado)} pagado`
+              : "—"}
+        </p>
+        {restante > 0 && <p className="text-xs text-red-600">Faltan {formatearColones(restante)}</p>}
+        {s.notasPago && <p className="mt-0.5 text-xs text-faint">{s.notasPago}</p>}
+      </>
+    );
+  };
+
+  // Botones de acción por inscripción (compartido entre tabla y tarjetas).
+  const acciones = (s: InscripcionFila): ReactNode => (
+    <div className="flex flex-wrap gap-2">
+      {s.estado === "pendiente" && (
+        <>
+          <button type="button" onClick={() => aprobar(s)} disabled={procesandoId === s.id} className="btn-primary btn-sm">
+            Aprobar
+          </button>
+          <button type="button" onClick={() => setModalRechazo(s)} disabled={procesandoId === s.id} className="btn-danger btn-sm">
+            Rechazar
+          </button>
+        </>
+      )}
+      {(s.estado === "aprobada" || s.estado === "rechazada") && (
+        <button type="button" onClick={() => revertir(s)} disabled={procesandoId === s.id} className="btn-secondary btn-sm">
+          Revertir
+        </button>
+      )}
+      <button type="button" onClick={() => { setErrorEditar(null); setModalEditar(s); }} disabled={procesandoId === s.id} className="btn-secondary btn-sm">
+        Editar
+      </button>
+      {s.estado !== "rechazada" && (
+        <button type="button" onClick={() => setModalPago(s)} disabled={procesandoId === s.id} className="btn-dark btn-sm">
+          Registrar pago
+        </button>
+      )}
+      {esElegible(s) && (
+        <button type="button" onClick={() => recordarUno(s)} disabled={procesandoId === s.id} className="btn-secondary btn-sm">
+          Recordar
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <>
       {error && (
@@ -283,19 +318,20 @@ export default function TablaInscripciones({
         >
           {enviandoBulk ? "Enviando…" : `Recordar a todos los que deben (${elegibles.length})`}
         </button>
+        {elegibles.length > 0 && (
+          <button type="button" onClick={toggleTodos} className="btn-secondary btn-sm">
+            {seleccion.size === elegibles.length ? "Quitar selección" : `Seleccionar elegibles (${elegibles.length})`}
+          </button>
+        )}
         {seleccionados > 0 && (
-          <button
-            type="button"
-            onClick={recordarSeleccionados}
-            disabled={enviandoBulk}
-            className="btn-primary btn-sm"
-          >
+          <button type="button" onClick={recordarSeleccionados} disabled={enviandoBulk} className="btn-primary btn-sm">
             Recordar a {seleccionados} seleccionado(s)
           </button>
         )}
       </div>
 
-      <div className="glass overflow-x-auto rounded-2xl">
+      {/* Desktop: tabla */}
+      <div className="glass hidden overflow-x-auto rounded-2xl md:block">
         <table className="w-full min-w-[1000px] text-sm">
           <thead className="border-b border-line bg-black/[0.02] text-left text-xs uppercase tracking-wider text-faint">
             <tr>
@@ -317,93 +353,83 @@ export default function TablaInscripciones({
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-line)]">
-            {solicitudes.map((s) => {
-              const restante = montoRestante(s.montoTotal, s.montoPagado);
-              const elegible = esElegible(s);
-              return (
-                <tr key={s.id} className="align-top transition-colors hover:bg-black/[0.02]">
-                  <td className="px-3 py-3">
-                    {elegible && (
-                      <input
-                        type="checkbox"
-                        aria-label={`Seleccionar ${s.nombreCompleto}`}
-                        className="h-4 w-4 accent-accent"
-                        checked={seleccion.has(s.id)}
-                        onChange={() => toggle(s.id)}
-                      />
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-fg">{s.nombreCompleto}</p>
-                    <p className="text-faint">{s.correo}</p>
-                    <RespuestasCampos respuestas={s.respuestas} campos={campos} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="text-fg">
-                      {s.marcaMoto} {s.modeloMoto}
-                    </p>
-                    <p className="text-faint">{s.cilindrada} cc</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${ESTILOS_ESTADO[s.estado]}`}>
-                      {ETIQUETAS_ESTADO[s.estado]}
-                    </span>
-                    {s.estado === "rechazada" && s.motivoRechazo && (
-                      <p className="mt-1 max-w-xs text-xs text-faint">{s.motivoRechazo}</p>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${ESTILOS_PAGO[s.estadoPago]}`}>
-                      {ETIQUETAS_PAGO[s.estadoPago]}
-                    </span>
-                    <p className="mt-1 text-faint">
-                      {s.montoTotal != null
-                        ? `${formatearColones(s.montoPagado)} / ${formatearColones(s.montoTotal)}`
-                        : s.montoPagado > 0
-                          ? `${formatearColones(s.montoPagado)} pagado`
-                          : "—"}
-                    </p>
-                    {restante > 0 && <p className="text-xs text-red-600">Faltan {formatearColones(restante)}</p>}
-                    {s.notasPago && <p className="mt-0.5 max-w-xs text-xs text-faint">{s.notasPago}</p>}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-2">
-                      {s.estado === "pendiente" && (
-                        <>
-                          <button type="button" onClick={() => aprobar(s)} disabled={procesandoId === s.id} className="btn-primary btn-sm">
-                            Aprobar
-                          </button>
-                          <button type="button" onClick={() => setModalRechazo(s)} disabled={procesandoId === s.id} className="btn-danger btn-sm">
-                            Rechazar
-                          </button>
-                        </>
-                      )}
-                      {(s.estado === "aprobada" || s.estado === "rechazada") && (
-                        <button type="button" onClick={() => revertir(s)} disabled={procesandoId === s.id} className="btn-secondary btn-sm">
-                          Revertir
-                        </button>
-                      )}
-                      <button type="button" onClick={() => { setErrorEditar(null); setModalEditar(s); }} disabled={procesandoId === s.id} className="btn-secondary btn-sm">
-                        Editar
-                      </button>
-                      {s.estado !== "rechazada" && (
-                        <button type="button" onClick={() => setModalPago(s)} disabled={procesandoId === s.id} className="btn-secondary btn-sm">
-                          Registrar pago
-                        </button>
-                      )}
-                      {elegible && (
-                        <button type="button" onClick={() => recordarUno(s)} disabled={procesandoId === s.id} className="btn-secondary btn-sm">
-                          Recordar
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
+            {solicitudes.map((s) => (
+              <tr key={s.id} className="align-top transition-colors hover:bg-black/[0.02]">
+                <td className="px-3 py-3">
+                  {esElegible(s) && (
+                    <input
+                      type="checkbox"
+                      aria-label={`Seleccionar ${s.nombreCompleto}`}
+                      className="h-4 w-4 accent-accent"
+                      checked={seleccion.has(s.id)}
+                      onChange={() => toggle(s.id)}
+                    />
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <p className="font-medium text-fg">{s.nombreCompleto}</p>
+                  <p className="text-faint">{s.correo}</p>
+                  <RespuestasCampos respuestas={s.respuestas} campos={campos} />
+                </td>
+                <td className="px-4 py-3">
+                  <p className="text-fg">
+                    {s.marcaMoto} {s.modeloMoto}
+                  </p>
+                  <p className="text-faint">{s.cilindrada} cc</p>
+                </td>
+                <td className="px-4 py-3">
+                  <EstadoBadge estado={s.estado} />
+                  {s.estado === "rechazada" && s.motivoRechazo && (
+                    <p className="mt-1 max-w-xs text-xs text-faint">{s.motivoRechazo}</p>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  <PagoBadge estadoPago={s.estadoPago} />
+                  <div className="mt-1">{pagoMontos(s)}</div>
+                </td>
+                <td className="px-4 py-3">{acciones(s)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
+
+      {/* Móvil: tarjetas apiladas */}
+      <ul className="space-y-3 md:hidden">
+        {solicitudes.map((s) => (
+          <li key={s.id} className="rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-start gap-3">
+              {esElegible(s) && (
+                <input
+                  type="checkbox"
+                  aria-label={`Seleccionar ${s.nombreCompleto}`}
+                  className="mt-1 h-4 w-4 accent-accent"
+                  checked={seleccion.has(s.id)}
+                  onChange={() => toggle(s.id)}
+                />
+              )}
+              <Avatar nombre={s.nombreCompleto} />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-fg">{s.nombreCompleto}</p>
+                <p className="text-xs text-faint">{s.correo}</p>
+                <p className="mt-0.5 text-sm text-muted">
+                  {s.marcaMoto} {s.modeloMoto} · {s.cilindrada} cc
+                </p>
+                <RespuestasCampos respuestas={s.respuestas} campos={campos} />
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                <EstadoBadge estado={s.estado} />
+                <PagoBadge estadoPago={s.estadoPago} />
+              </div>
+            </div>
+            <div className="mt-3 border-t border-line pt-3 text-sm">{pagoMontos(s)}</div>
+            {s.estado === "rechazada" && s.motivoRechazo && (
+              <p className="mt-1 text-xs text-faint">{s.motivoRechazo}</p>
+            )}
+            <div className="mt-3">{acciones(s)}</div>
+          </li>
+        ))}
+      </ul>
 
       {modalRechazo && (
         <ModalRechazo

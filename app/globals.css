@@ -15,6 +15,9 @@
   --color-accent-2: #a10e14;
   --color-accent-soft: #ff5a5f;
   --color-accent-ink: #b3121a;
+  /* Negro Africa Twin — acento fuerte sobre el lienzo blanco */
+  --color-ink: #0f0f12;
+  --color-track: #f0f0f2;
 }
 
 @theme inline {
@@ -103,19 +106,36 @@ body::before {
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em];
+    @apply inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em];
+    font-family: var(--font-mono);
     color: var(--color-accent-ink);
   }
   .eyebrow::before {
     content: "";
     width: 1.75rem;
-    height: 1px;
+    height: 2px;
     background: linear-gradient(90deg, var(--color-accent), transparent);
   }
 
+  /* Etiqueta de dato: mono, mayúsculas, pequeña (fechas, campos, stats) */
+  .mono-label {
+    @apply text-[11px] font-medium uppercase tracking-[0.12em];
+    font-family: var(--font-mono);
+    color: var(--color-faint);
+  }
+
   .section-title {
-    @apply text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl;
-    letter-spacing: -0.02em;
+    @apply text-balance font-extrabold tracking-tight;
+    font-size: clamp(1.9rem, 5vw, 3.1rem);
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  /* Display para heros — fluido, apretado, peso 800 */
+  .display {
+    @apply text-balance font-extrabold tracking-tight;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
   }
 
   /* ---- Surfaces ---- */
@@ -211,6 +231,64 @@ body::before {
   }
   .btn-primary:hover::after {
     transform: translateX(130%);
+  }
+
+  /* Botón negro — el acento fuerte "Africa Twin", secundario-primario */
+  .btn-dark {
+    @apply relative inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white;
+    background: var(--color-ink);
+    box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.55);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s, background 0.25s, opacity 0.25s;
+  }
+  .btn-dark:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: #1b1b21;
+  }
+  .btn-dark:active {
+    transform: scale(0.97);
+  }
+  .btn-dark:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  /* ---- Badges mono (pills) ---- */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .badge-dark {
+    background: rgba(15, 15, 18, 0.82);
+    color: #fff;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .badge-red {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .badge-soft {
+    background: rgba(225, 29, 42, 0.1);
+    color: var(--color-accent-ink);
+  }
+
+  /* ---- Meter (barra de cupos / progreso) ---- */
+  .meter {
+    @apply relative h-1.5 w-full overflow-hidden rounded-full;
+    background: var(--color-track);
+  }
+  .meter > span {
+    @apply block h-full rounded-full;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-accent-soft));
+    transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ---- Superficie oscura (CTA comunidad, tarjetas flotantes, footer accents) ---- */
+  .card-dark {
+    @apply relative overflow-hidden rounded-3xl text-white;
+    background: linear-gradient(150deg, #1a1512, #0f0f12 70%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   /* ---- Form controls ---- */

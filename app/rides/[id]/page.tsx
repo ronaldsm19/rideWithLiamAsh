@@ -112,7 +112,7 @@ export default async function RideDetalle({ params }: { params: Promise<{ id: st
 
           <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-16 pt-28 sm:px-8">
             <span
-              className={`text-xs font-semibold uppercase tracking-[0.22em] ${
+              className={`font-mono text-xs font-semibold uppercase tracking-[0.16em] ${
                 heroImg ? "text-accent-soft" : "text-accent-ink"
               }`}
             >

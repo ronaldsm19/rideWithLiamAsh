@@ -7,6 +7,7 @@ import { rideSchema, DIFICULTADES, ETIQUETAS_DIFICULTAD, PLATAFORMAS_VIDEO } fro
 import SubidorImagenes from "@/components/admin/SubidorImagenes";
 import ConstructorCampos, { type CampoForm, slugify } from "@/components/admin/ConstructorCampos";
 import EditorMapaRutaCliente from "@/components/admin/EditorMapaRutaCliente";
+import { SeccionColapsable, BarraGuardar } from "@/components/admin/ui";
 
 type VideoForm = { plataforma: "youtube" | "tiktok"; url: string; titulo: string };
 type ParadaForm = { nombre: string; descripcion: string; lat: string; lng: string; orden: number; fotos: string[] };
@@ -196,7 +197,7 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
   }
 
   return (
-    <form onSubmit={manejarEnvio} className="space-y-8">
+    <form onSubmit={manejarEnvio} className="space-y-4">
       {error && (
         <p className="whitespace-pre-line rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
           {error}
@@ -204,8 +205,8 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
       )}
 
       {/* Datos básicos */}
-      <fieldset className="space-y-5">
-        <Titulo>Datos del ride</Titulo>
+      <SeccionColapsable numero={1} titulo="Datos del ride">
+        <div className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <Campo label="Título">
             <input className="field" value={form.titulo} onChange={(e) => set("titulo", e.target.value)} />
@@ -245,11 +246,12 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
           <input type="checkbox" checked={form.publicado} onChange={(e) => set("publicado", e.target.checked)} className="h-4 w-4 accent-accent" />
           Publicado (visible en el sitio)
         </label>
-      </fieldset>
+        </div>
+      </SeccionColapsable>
 
       {/* Ruta */}
-      <fieldset className="space-y-5">
-        <Titulo>Ruta y mapa (opcional)</Titulo>
+      <SeccionColapsable numero={2} titulo="Ruta y mapa (opcional)">
+        <div className="space-y-5">
         <p className="text-sm text-muted">
           Elegí un punto en el panel y hacé clic en el mapa para ubicarlo. Agregá las paradas que
           quieras. Dejalo vacío si es un ride solo de fotos/videos.
@@ -291,11 +293,12 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
         />
 
         <FotosPorParada paradas={form.paradas} onChange={(paradas) => set("paradas", paradas)} carpeta={carpeta} />
-      </fieldset>
+        </div>
+      </SeccionColapsable>
 
       {/* Inscripciones */}
-      <fieldset className="space-y-5">
-        <Titulo>Inscripciones</Titulo>
+      <SeccionColapsable numero={3} titulo="Inscripciones">
+        <div className="space-y-5">
         <label className="flex items-center gap-3 text-sm text-fg">
           <input type="checkbox" checked={form.tomaInscripciones} onChange={(e) => set("tomaInscripciones", e.target.checked)} className="h-4 w-4 accent-accent" />
           Este ride recibe inscripciones
@@ -313,11 +316,12 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
             </Campo>
           </div>
         )}
-      </fieldset>
+        </div>
+      </SeccionColapsable>
 
       {/* Media */}
-      <fieldset className="space-y-5">
-        <Titulo>Fotos y videos</Titulo>
+      <SeccionColapsable numero={4} titulo="Fotos y videos">
+        <div className="space-y-5">
         <SubidorImagenes
           label="Fotos del ride (subilas desde tu disco o pegá una URL)"
           urls={form.fotos}
@@ -325,22 +329,29 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
           carpeta={carpeta}
         />
         <EditorVideos videos={form.videos} onChange={(videos) => set("videos", videos)} />
-      </fieldset>
+        </div>
+      </SeccionColapsable>
 
       {/* Campos personalizados del formulario de inscripción */}
-      <fieldset className="space-y-5">
-        <Titulo>Campos personalizados del formulario</Titulo>
+      <SeccionColapsable numero={5} titulo="Campos personalizados del formulario">
+        <div className="space-y-5">
         <ConstructorCampos campos={form.campos} onChange={(campos) => set("campos", campos)} />
-      </fieldset>
+        </div>
+      </SeccionColapsable>
 
-      <div className="flex items-center gap-3">
+      <BarraGuardar>
         <button type="submit" disabled={enviando} className="btn btn-primary">
           {enviando ? "Guardando…" : editar ? "Guardar cambios" : "Crear ride"}
         </button>
         <button type="button" onClick={() => router.push("/admin/rides")} className="btn btn-secondary">
           Cancelar
         </button>
-      </div>
+        {editar && (
+          <a href={`/rides/${ride!.id}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm ml-auto">
+            Vista previa ↗
+          </a>
+        )}
+      </BarraGuardar>
     </form>
   );
 }
@@ -408,10 +419,6 @@ function FotosPorParada({
 }
 
 /* ---------- Bits ---------- */
-
-function Titulo({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-lg font-semibold text-fg">{children}</h2>;
-}
 
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (

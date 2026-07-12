@@ -61,17 +61,12 @@ export default async function Home() {
           )}
 
           <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-24 pt-32 sm:px-8">
-            <span
-              className={`rise text-xs font-semibold uppercase tracking-[0.22em] ${
-                heroFoto ? "text-accent-soft" : "text-accent-ink"
-              }`}
-              style={rise(80)}
-            >
+            <span className={`eyebrow rise ${heroFoto ? "!text-accent-soft" : ""}`} style={rise(80)}>
               {config.marca}
             </span>
 
             <h1
-              className={`rise mt-5 max-w-4xl text-balance text-5xl font-semibold leading-[1.03] tracking-tight sm:text-7xl md:text-8xl ${
+              className={`display rise mt-5 max-w-4xl text-[clamp(2.75rem,8vw,5.75rem)] ${
                 heroFoto ? "text-white" : "text-fg"
               }`}
               style={rise(180)}
