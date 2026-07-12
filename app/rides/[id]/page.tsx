@@ -243,16 +243,11 @@ export default async function RideDetalle({ params }: { params: Promise<{ id: st
           </Section>
         )}
 
-        {/* Inscripción */}
-        {abreInscripciones && (
-          <Section
-            id="inscripcion"
-            eyebrow="Sumate"
-            title="Reservá tu lugar"
-            description="Completá tus datos y los de tu moto. Revisamos cada solicitud y te avisamos."
-          >
+        {/* Qué incluye / no incluye / requisitos — se muestra en cualquier ride con contenido */}
+        {(ride.incluye.length > 0 || ride.noIncluye.length > 0 || ride.requisitos.length > 0) && (
+          <Section id="incluye" eyebrow="El plan" title="¿Qué incluye?">
             {(ride.incluye.length > 0 || ride.noIncluye.length > 0) && (
-              <Reveal className="mb-6 grid gap-4 sm:grid-cols-2">
+              <Reveal className="grid gap-4 sm:grid-cols-2">
                 {ride.incluye.length > 0 && (
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
                     <p className="mono-label !text-emerald-700">Qué incluye</p>
@@ -282,7 +277,7 @@ export default async function RideDetalle({ params }: { params: Promise<{ id: st
               </Reveal>
             )}
             {ride.requisitos.length > 0 && (
-              <Reveal className="mb-8 rounded-2xl border border-amber-300/70 bg-amber-50/70 p-5">
+              <Reveal className="mt-4 rounded-2xl border border-amber-300/70 bg-amber-50/70 p-5">
                 <p className="mono-label !text-amber-700">⚠ Requisitos mínimos</p>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {ride.requisitos.map((it, i) => (
@@ -294,6 +289,17 @@ export default async function RideDetalle({ params }: { params: Promise<{ id: st
                 </ul>
               </Reveal>
             )}
+          </Section>
+        )}
+
+        {/* Inscripción */}
+        {abreInscripciones && (
+          <Section
+            id="inscripcion"
+            eyebrow="Sumate"
+            title="Reservá tu lugar"
+            description="Completá tus datos y los de tu moto. Revisamos cada solicitud y te avisamos."
+          >
             <Reveal>
               <div className="glass rounded-3xl p-6 sm:p-8 md:p-10">
                 <FormularioInscripcion
