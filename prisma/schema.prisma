@@ -85,6 +85,11 @@ model Ride {
   descripcion      String
   descripcionLarga String?
   fecha            DateTime
+
+  // Info para el inscrito (editable por ride): qué incluye, qué no, y requisitos mínimos.
+  incluye    String[]
+  noIncluye  String[]
+  requisitos String[]
   estado           EstadoRide  @default(proximo)
   publicado        Boolean     @default(true)
   dificultad       Dificultad?

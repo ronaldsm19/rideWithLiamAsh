@@ -65,6 +65,17 @@ async function main() {
       cuposMax: 20,
       montoApartado: 10000,
       fechaLimitePago: new Date("2026-07-10T12:00:00.000Z"),
+      incluye: [
+        "Ruta guiada y coordinada por Liam y Ash",
+        "Paradas para fotos y café",
+        "Almuerzo en el mirador con vista al valle",
+      ],
+      noIncluye: ["Gasolina", "Gastos personales", "Seguro de la moto"],
+      requisitos: [
+        "Licencia tipo A vigente",
+        "Casco y equipo de protección",
+        "Moto de carretera al día",
+      ],
       fotos: [
         "https://picsum.photos/seed/sabana1/800/600",
         "https://picsum.photos/seed/sabana2/800/600",
@@ -139,6 +150,17 @@ async function main() {
       cuposMax: 15,
       montoApartado: 10000,
       fechaLimitePago: new Date("2026-08-07T12:00:00.000Z"),
+      incluye: [
+        "Recorrido por la zona de los Santos",
+        "Parada de café de altura",
+        "Grupo y carro de apoyo",
+      ],
+      noIncluye: ["Alimentación", "Gasolina", "Hospedaje"],
+      requisitos: [
+        "Licencia tipo A vigente",
+        "Experiencia en curvas de montaña",
+        "Equipo de protección completo",
+      ],
       fotos: ["https://picsum.photos/seed/santos1/800/600"],
       paradas: [
         {

@@ -7,7 +7,7 @@ import { rideSchema, DIFICULTADES, ETIQUETAS_DIFICULTAD, PLATAFORMAS_VIDEO } fro
 import SubidorImagenes from "@/components/admin/SubidorImagenes";
 import ConstructorCampos, { type CampoForm, slugify } from "@/components/admin/ConstructorCampos";
 import EditorMapaRutaCliente from "@/components/admin/EditorMapaRutaCliente";
-import { SeccionColapsable, BarraGuardar } from "@/components/admin/ui";
+import { SeccionColapsable, BarraGuardar, ListaTexto } from "@/components/admin/ui";
 
 type VideoForm = { plataforma: "youtube" | "tiktok"; url: string; titulo: string };
 type ParadaForm = { nombre: string; descripcion: string; lat: string; lng: string; orden: number; fotos: string[] };
@@ -48,6 +48,9 @@ export type RideFormData = {
     orden: number;
     activo: boolean;
   }[];
+  incluye: string[];
+  noIncluye: string[];
+  requisitos: string[];
 };
 
 const s = (v: string | null | undefined) => v ?? "";
@@ -96,6 +99,9 @@ function estadoInicial(ride?: RideFormData) {
       orden: c.orden,
       activo: c.activo,
     })) as CampoForm[],
+    incluye: ride?.incluye ?? [],
+    noIncluye: ride?.noIncluye ?? [],
+    requisitos: ride?.requisitos ?? [],
   };
 }
 
@@ -167,6 +173,9 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
           orden: i + 1,
           activo: c.activo,
         })),
+      incluye: form.incluye.map((t) => t.trim()).filter(Boolean),
+      noIncluye: form.noIncluye.map((t) => t.trim()).filter(Boolean),
+      requisitos: form.requisitos.map((t) => t.trim()).filter(Boolean),
     };
 
     const parsed = rideSchema.safeParse(payload);
@@ -320,7 +329,24 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
       </SeccionColapsable>
 
       {/* Media */}
-      <SeccionColapsable numero={4} titulo="Fotos y videos">
+      <SeccionColapsable numero={4} titulo="Qué incluye, qué no y requisitos">
+        <div className="space-y-5">
+          <div>
+            <p className="mb-2 text-sm font-medium text-muted">Qué incluye la inscripción</p>
+            <ListaTexto items={form.incluye} onChange={(v) => set("incluye", v)} placeholder="Ej: Almuerzo del día 1" />
+          </div>
+          <div>
+            <p className="mb-2 text-sm font-medium text-muted">Qué NO incluye</p>
+            <ListaTexto items={form.noIncluye} onChange={(v) => set("noIncluye", v)} placeholder="Ej: Tienda de acampar" />
+          </div>
+          <div>
+            <p className="mb-2 text-sm font-medium text-muted">Requisitos mínimos para el ride</p>
+            <ListaTexto items={form.requisitos} onChange={(v) => set("requisitos", v)} placeholder="Ej: Cilindrada mínima 300 cc" />
+          </div>
+        </div>
+      </SeccionColapsable>
+
+      <SeccionColapsable numero={5} titulo="Fotos y videos">
         <div className="space-y-5">
         <SubidorImagenes
           label="Fotos del ride (subilas desde tu disco o pegá una URL)"
@@ -333,7 +359,7 @@ export default function FormularioRide({ ride }: { ride?: RideFormData }) {
       </SeccionColapsable>
 
       {/* Campos personalizados del formulario de inscripción */}
-      <SeccionColapsable numero={5} titulo="Campos personalizados del formulario">
+      <SeccionColapsable numero={6} titulo="Campos personalizados del formulario">
         <div className="space-y-5">
         <ConstructorCampos campos={form.campos} onChange={(campos) => set("campos", campos)} />
         </div>

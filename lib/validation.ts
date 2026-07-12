@@ -160,6 +160,9 @@ export const rideSchema = z
     fotos: z.array(z.string().trim().url()).default([]),
     videos: z.array(videoSchema).default([]),
     campos: z.array(campoFormularioSchema).default([]),
+    incluye: z.array(z.string().trim().min(1)).default([]),
+    noIncluye: z.array(z.string().trim().min(1)).default([]),
+    requisitos: z.array(z.string().trim().min(1)).default([]),
   })
   .superRefine((data, ctx) => {
     if (data.tomaInscripciones && (data.cuposMax == null || data.cuposMax < 1)) {

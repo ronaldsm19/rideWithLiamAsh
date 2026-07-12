@@ -160,3 +160,49 @@ export function Avatar({ nombre, className = "" }: { nombre: string; className?:
     </span>
   );
 }
+
+/* ============================================================
+   Editor de lista de texto (incluye / no incluye / requisitos, etc.)
+   ============================================================ */
+
+export function ListaTexto({
+  items,
+  onChange,
+  placeholder,
+}: {
+  items: string[];
+  onChange: (v: string[]) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="space-y-2">
+      {items.map((it, i) => (
+        <div key={i} className="flex gap-2">
+          <input
+            className="field"
+            value={it}
+            placeholder={placeholder}
+            onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))}
+          />
+          <button
+            type="button"
+            onClick={() => onChange(items.filter((_, j) => j !== i))}
+            aria-label="Quitar"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted transition-colors hover:border-red-300 hover:text-red-600"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M6 18 18 6" />
+            </svg>
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => onChange([...items, ""])}
+        className="rounded-full border border-line bg-black/[0.03] px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-black/20 hover:text-fg"
+      >
+        + Agregar
+      </button>
+    </div>
+  );
+}

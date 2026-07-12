@@ -133,6 +133,13 @@ export default async function RideDetalle({ params }: { params: Promise<{ id: st
 
         {/* Detalles */}
         <Section id="detalles" eyebrow="La salida" title="Detalles del ride">
+          {ride.descripcionLarga && (
+            <Reveal className="mb-8">
+              <p className="max-w-3xl whitespace-pre-line text-base leading-relaxed text-muted sm:text-lg">
+                {ride.descripcionLarga}
+              </p>
+            </Reveal>
+          )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Reveal delay={0}>
               <InfoCard icon={<IconCalendar />} label="Fecha">
@@ -244,6 +251,49 @@ export default async function RideDetalle({ params }: { params: Promise<{ id: st
             title="Reservá tu lugar"
             description="Completá tus datos y los de tu moto. Revisamos cada solicitud y te avisamos."
           >
+            {(ride.incluye.length > 0 || ride.noIncluye.length > 0) && (
+              <Reveal className="mb-6 grid gap-4 sm:grid-cols-2">
+                {ride.incluye.length > 0 && (
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
+                    <p className="mono-label !text-emerald-700">Qué incluye</p>
+                    <ul className="mt-3 space-y-2">
+                      {ride.incluye.map((it, i) => (
+                        <li key={i} className="flex gap-2.5 text-sm text-fg">
+                          <span aria-hidden className="mt-0.5 font-bold text-emerald-600">✓</span>
+                          <span>{it}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {ride.noIncluye.length > 0 && (
+                  <div className="rounded-2xl border border-line bg-black/[0.015] p-5">
+                    <p className="mono-label">No incluye</p>
+                    <ul className="mt-3 space-y-2">
+                      {ride.noIncluye.map((it, i) => (
+                        <li key={i} className="flex gap-2.5 text-sm text-muted">
+                          <span aria-hidden className="mt-0.5 font-bold text-red-500">✕</span>
+                          <span>{it}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </Reveal>
+            )}
+            {ride.requisitos.length > 0 && (
+              <Reveal className="mb-8 rounded-2xl border border-amber-300/70 bg-amber-50/70 p-5">
+                <p className="mono-label !text-amber-700">⚠ Requisitos mínimos</p>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {ride.requisitos.map((it, i) => (
+                    <li key={i} className="flex gap-2.5 text-sm text-fg">
+                      <span aria-hidden className="mt-0.5 text-amber-600">•</span>
+                      <span>{it}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            )}
             <Reveal>
               <div className="glass rounded-3xl p-6 sm:p-8 md:p-10">
                 <FormularioInscripcion

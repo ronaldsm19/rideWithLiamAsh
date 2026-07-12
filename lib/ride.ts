@@ -54,5 +54,8 @@ export function aRideData(input: RideInput) {
       orden: c.orden,
       activo: c.activo,
     })),
+    incluye: input.incluye,
+    noIncluye: input.noIncluye,
+    requisitos: input.requisitos,
   } satisfies Prisma.RideUncheckedCreateInput;
 }
